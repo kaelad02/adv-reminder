@@ -11,7 +11,7 @@ import {
   SkillReminder,
   ToolReminder,
 } from "./reminders.js";
-import { debug, getApplicableChanges } from "./util.js";
+import {debug, getApplicableChanges, getMidiValue} from "./util.js";
 
 /**
  * @typedef LabelModeData
@@ -157,7 +157,7 @@ const SourceMixin = (superclass) =>
 
       // the Midi flag has to be true and the flag on the actor must be true (i.e. not overwritten by another change to false)
       const filterFn = (change) => change.key.startsWith("flags.midi-qol.") &&
-        ["true", "1"].includes(change.value.trim()) && foundry.utils.getProperty(actor, change.key) === true;
+        getMidiValue(change.value) === true && foundry.utils.getProperty(actor, change.key) === true;
       return getApplicableChanges(actor, filterFn)
         .map((change) => {
           change.key = change.key.substring(15);

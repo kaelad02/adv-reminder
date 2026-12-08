@@ -95,3 +95,18 @@ export function getApplicableChanges(actor, filterFn = () => true) {
   changes.sort((a, b) => a.priority - b.priority);
   return changes;
 }
+
+/**
+ * Turn a Midi flag's change value into a boolean. It can still be a string for some conditionals.
+ * @param changeValue an Active Effect's change value
+ * @returns {*|string|boolean}
+ */
+export function getMidiValue(changeValue) {
+  if (typeof changeValue === "boolean") return changeValue;
+  else if (changeValue === 0) return false;
+  else if (changeValue === 1) return true;
+  else if (typeof changeValue !== "string") return changeValue;
+  else if (["true", "1"].includes(changeValue.trim())) return true;
+  else if (["false", "0"].includes(changeValue.trim())) return false;
+  else return changeValue;
+}
