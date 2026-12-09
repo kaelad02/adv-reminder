@@ -97,6 +97,18 @@ class LabelAccumulator extends LabelMixin(AdvantageAccumulator) {
     else if (delta === -1) this.counts.disadvantages.labels.push(change.effect.link);
   }
 
+  _applyChangeSubtract(delta, change) {
+    // Remove a source of advantage or disadvantage
+    let counts;
+    if (delta === 1) counts = this.counts.advantages;
+    else if (delta === -1) counts = this.counts.disadvantages;
+    if (counts) {
+      const start = counts.labels.indexOf(change.effect.link);
+      if (start !== -1) counts.labels.splice(start, 1);
+      else counts.subtracted.push(change.effect.link);
+    }
+  }
+
   _applyChangeOverride(delta, change) {
     // Force a given roll mode.
     if (delta === -1 || delta === 0 || delta === 1)
@@ -177,8 +189,8 @@ const SourceMixin = (superclass) =>
     _rollModeCounts(rollModes) {
       return {
         override: null, // if overridden, should be { label: "foo", mode: 1 }
-        advantages: { labels: [], suppressed: [] },
-        disadvantages: { labels: [], suppressed: [] }
+        advantages: { labels: [], subtracted: [], suppressed: [] },
+        disadvantages: { labels: [], subtracted: [], suppressed: [] }
       };
     }
 

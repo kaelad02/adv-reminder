@@ -53,6 +53,7 @@
       "override": "Advantage Override from",
       "suppressed": "Advantage Suppressed by",
       "prefix": "Advantage from",
+      "subtract": "Advantage Subtracted by",
       "doubleProf": "Double Proficiency"
     },
     "Normal": {
@@ -61,7 +62,8 @@
     "Disadvantage": {
       "override": "Disadvantage Override from",
       "suppressed": "Disadvantage Suppressed by",
-      "prefix": "Disadvantage from"
+      "prefix": "Disadvantage from",
+      "subtract": "Disadvantage Subtracted by"
     },
     "Critical": {
       "suppressed": "Critical Hit Suppressed by",

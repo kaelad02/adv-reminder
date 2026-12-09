@@ -118,13 +118,17 @@ Hooks.on("renderD20RollConfigurationDialog", (dialog, html) => {
   } else {
     if (advSources.advantages?.suppressed?.length)
       addSources("fas fa-circle-xmark", "adv-reminder.Source.Advantage.suppressed", advSources.advantages.suppressed);
-    else
+    else {
       addSources("fas fa-angle-up", "adv-reminder.Source.Advantage.prefix", advSources.advantages?.labels);
+      addSources("fas fa-minus", "adv-reminder.Source.Advantage.subtract", advSources.advantages?.subtracted);
+    }
 
     if (advSources.disadvantages?.suppressed?.length)
       addSources("fas fa-circle-xmark", "adv-reminder.Source.Disadvantage.suppressed", advSources.disadvantages.suppressed);
-    else
+    else {
       addSources("fas fa-angle-down", "adv-reminder.Source.Disadvantage.prefix", advSources.disadvantages?.labels);
+      addSources("fas fa-minus", "adv-reminder.Source.Disadvantage.subtract", advSources.disadvantages?.subtracted);
+    }
   }
 });
 
