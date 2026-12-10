@@ -25,7 +25,8 @@ export default class DaeIntegration {
     Hooks.on("dae.modifySpecials", (specKey, specials, characterSpec) => {
       debug("dae.modifySpecials called");
       this.messageFlags.forEach((field) => {
-        specials[field] = [new StringField(), 0];
+        const mode = game.release.generation < 14 ? 0 : "custom";
+        specials[field] = [new StringField(), mode];
       });
     });
 
