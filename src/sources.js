@@ -332,10 +332,11 @@ export class CriticalSource extends SourceMixin(CriticalReminder) {
   static UpdateMessage = "checking for crit/normal effects to display their source";
 
   _adjustRange(distanceFn, grantsCriticalRange) {
-    // check if the range applies, remove flag if not
-    if ("grants.critical.range" in this.targetFlags) {
-      const distance = distanceFn();
-      if (distance > grantsCriticalRange) delete this.targetFlags["grants.critical.range"];
+    // check if the range applies, search for active effect that's setting it
+    if (distanceFn() <= grantsCriticalRange) {
+      const filterFn = (c) => c.key === "flags.midi-qol.grants.critical.range" && c.value === grantsCriticalRange;
+      const changes = getApplicableChanges(this.targetActor, filterFn);
+      if (changes && changes.length) this.targetFlags["grants.critical.range"] = changes.map(c => c.effect.link);
     }
   }
 

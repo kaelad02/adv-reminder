@@ -621,18 +621,14 @@ export class CriticalReminder extends BaseReminder {
 
     // get the Range directly from the actor's flags
     if (targetActor) {
-      const grantsCriticalRange =
-        foundry.utils.getProperty(targetActor, "flags.midi-qol.grants.critical.range") || -Infinity;
-      this._adjustRange(distanceFn, grantsCriticalRange);
+      const grantsCriticalRange = foundry.utils.getProperty(targetActor, "flags.midi-qol.grants.critical.range");
+      if (grantsCriticalRange) this._adjustRange(distanceFn, grantsCriticalRange);
     }
   }
 
   _adjustRange(distanceFn, grantsCriticalRange) {
-    // adjust the Range flag to look like a boolean like the rest
-    if ("grants.critical.range" in this.targetFlags) {
-      const distance = distanceFn();
-      this.targetFlags["grants.critical.range"] = distance <= grantsCriticalRange;
-    }
+    // set the Range flag to look like a boolean like the rest
+    this.targetFlags["grants.critical.range"] = distanceFn() <= grantsCriticalRange;
   }
 
   static AccumulatorClass = CriticalAccumulator;
