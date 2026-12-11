@@ -5,7 +5,7 @@
   "authors": [{ "name": "kaelad", "discord": "kaelad#1693" }],
   "version": "0.1",
   "compatibility": {
-    "minimum": "13.341",
+    "minimum": "14.367",
     "verified": "14"
   },
   "relationships": {
@@ -13,8 +13,8 @@
       {
         "id": "dnd5e",
         "compatibility": {
-          "minimum": "5.1.0",
-          "verified": "5.3.3"
+          "minimum": "6.0.0",
+          "verified": "6.0.6"
         }
       }
     ]
