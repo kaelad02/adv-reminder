@@ -29,6 +29,12 @@ export default function commonTestInit() {
     };
   };
 
+  globalThis.game = {
+    release: {
+      generation: 14
+    }
+  };
+
   globalThis.CONFIG = {};
   globalThis.CONFIG.DND5E = {};
   globalThis.CONFIG.DND5E.conditionEffects = {};

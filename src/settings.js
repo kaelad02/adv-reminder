@@ -156,10 +156,9 @@ class ButtonStyleConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static DEFAULT_OPTIONS = {
-    //tag: "form",
+    tag: "form",
     window: {
       contentClasses: ["standard-form"],
-      contentTag: "form",
       icon: "fas fa-palette",
       title: "adv-reminder.ButtonStyle.SETTING.label"
     },
@@ -213,10 +212,14 @@ class ButtonStyleConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     return [
       // Widen
       {
+        field: fields.wide, value: source.wide,
+        // TODO remove once Foundry v14 is the minimum
         outer: { field: fields.wide, value: source.wide }
       },
       // Style
       {
+        field: fields.color, value: source.color,
+        // TODO remove once Foundry v14 is the minimum
         outer: { field: fields.color, value: source.color }
       },
       // Custom
@@ -231,25 +234,11 @@ class ButtonStyleConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     ];
   }
 
-  /**
-   * Workaround for "tag: form" not working correctly, use a "contentTag: form" instead but register listeners here.
-   * TODO remove in v13
-   */
-  _attachFrameListeners() {
-    super._attachFrameListeners();
-
-    const form = this.element.querySelector(".window-content");
-    form.addEventListener("submit", this._onSubmitForm.bind(this, this.options.form));
-    form.addEventListener("change", this._onChangeForm.bind(this, this.options.form));
-  }
-
   _onRender(context, options) {
     super._onRender(context, options);
 
     // set initial state of custom section
-    // TODO in v13, use this.form instead
-    const form = this.element.querySelector(".window-content");
-    this._setCustomEnabled(form);
+    this._setCustomEnabled(this.form);
   }
 
   _setCustomEnabled(form) {

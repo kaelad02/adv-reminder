@@ -11,7 +11,7 @@ import {
   SkillReminder,
   ToolReminder,
 } from "./reminders.js";
-import { debug, getApplicableChanges } from "./util.js";
+import {debug, getApplicableChanges, getMidiValue} from "./util.js";
 
 /**
  * @typedef LabelModeData
@@ -97,6 +97,18 @@ class LabelAccumulator extends LabelMixin(AdvantageAccumulator) {
     else if (delta === -1) this.counts.disadvantages.labels.push(change.effect.link);
   }
 
+  _applyChangeSubtract(delta, change) {
+    // Remove a source of advantage or disadvantage
+    let counts;
+    if (delta === 1) counts = this.counts.advantages;
+    else if (delta === -1) counts = this.counts.disadvantages;
+    if (counts) {
+      const start = counts.labels.indexOf(change.effect.link);
+      if (start !== -1) counts.labels.splice(start, 1);
+      else counts.subtracted.push(change.effect.link);
+    }
+  }
+
   _applyChangeOverride(delta, change) {
     // Force a given roll mode.
     if (delta === -1 || delta === 0 || delta === 1)
@@ -157,7 +169,7 @@ const SourceMixin = (superclass) =>
 
       // the Midi flag has to be true and the flag on the actor must be true (i.e. not overwritten by another change to false)
       const filterFn = (change) => change.key.startsWith("flags.midi-qol.") &&
-        ["true", "1"].includes(change.value.trim()) && foundry.utils.getProperty(actor, change.key) === true;
+        getMidiValue(change.value) === true && foundry.utils.getProperty(actor, change.key) === true;
       return getApplicableChanges(actor, filterFn)
         .map((change) => {
           change.key = change.key.substring(15);
@@ -177,8 +189,8 @@ const SourceMixin = (superclass) =>
     _rollModeCounts(rollModes) {
       return {
         override: null, // if overridden, should be { label: "foo", mode: 1 }
-        advantages: { labels: [], suppressed: [] },
-        disadvantages: { labels: [], suppressed: [] }
+        advantages: { labels: [], subtracted: [], suppressed: [] },
+        disadvantages: { labels: [], subtracted: [], suppressed: [] }
       };
     }
 
@@ -320,10 +332,11 @@ export class CriticalSource extends SourceMixin(CriticalReminder) {
   static UpdateMessage = "checking for crit/normal effects to display their source";
 
   _adjustRange(distanceFn, grantsCriticalRange) {
-    // check if the range applies, remove flag if not
-    if ("grants.critical.range" in this.targetFlags) {
-      const distance = distanceFn();
-      if (distance > grantsCriticalRange) delete this.targetFlags["grants.critical.range"];
+    // check if the range applies, search for active effect that's setting it
+    if (distanceFn() <= grantsCriticalRange) {
+      const filterFn = (c) => c.key === "flags.midi-qol.grants.critical.range" && c.value === grantsCriticalRange;
+      const changes = getApplicableChanges(this.targetActor, filterFn);
+      if (changes && changes.length) this.targetFlags["grants.critical.range"] = changes.map(c => c.effect.link);
     }
   }
 

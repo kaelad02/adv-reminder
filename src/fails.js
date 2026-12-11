@@ -53,13 +53,15 @@ class BaseFail {
     const chatData = foundry.utils.mergeObject(
       {
         user: game.user.id,
-        type: CONST.CHAT_MESSAGE_STYLES.OTHER,
+        style: CONST.CHAT_MESSAGE_STYLES.OTHER,
         content,
       },
       messageData
     );
     // apply the roll mode to adjust message visibility
-    ChatMessage.applyRollMode(chatData, rollMode ?? game.settings.get("core", "rollMode"));
+    // TODO use CONFIG.Dice.BasicRoll.getMessageMode() when dnd5e 5.3.2 is minimum
+    rollMode ??= game.settings.get("core", game.release.generation < 14 ? "rollMode" : "messageMode")
+    ChatMessage.applyRollMode(chatData, rollMode);
 
     // create the chat message
     return ChatMessage.create(chatData);

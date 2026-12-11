@@ -38,13 +38,11 @@ export function getDistanceToTargetFn(speaker) {
     // make rays from each controlled grid space to targeted grid space
     const controlledSpaces = _getAllTokenGridSpaces(controlledTokenDoc);
     const targetSpaces = _getAllTokenGridSpaces(targetTokenDoc);
-    const rays = controlledSpaces.flatMap((c) => targetSpaces.map((t) => ({ ray: new Ray(c, t) })));
 
     // measure the horizontal distance: shortest distance between the two tokens' squares
-    const dist = canvas.scene.grid.distance;
-    const distances = canvas.grid
-      .measureDistances(rays, { gridSpaces: true })
-      .map((d) => Math.round(d / dist) * dist);
+    const distances = controlledSpaces
+      .flatMap((c) => targetSpaces.map((t) => ([c, t])))
+      .map((points) => canvas.grid.measurePath(points).distance);
     const horizDistance = Math.min(...distances);
 
     // compute vertical distance: diff in elevation
@@ -94,4 +92,19 @@ export function getApplicableChanges(actor, filterFn = () => true) {
   }
   changes.sort((a, b) => a.priority - b.priority);
   return changes;
+}
+
+/**
+ * Turn a Midi flag's change value into a boolean. It can still be a string for some conditionals.
+ * @param changeValue an Active Effect's change value
+ * @returns {*|string|boolean}
+ */
+export function getMidiValue(changeValue) {
+  if (typeof changeValue === "boolean") return changeValue;
+  else if (changeValue === 0) return false;
+  else if (changeValue === 1) return true;
+  else if (typeof changeValue !== "string") return changeValue;
+  else if (["true", "1"].includes(changeValue.trim())) return true;
+  else if (["false", "0"].includes(changeValue.trim())) return false;
+  else return changeValue;
 }

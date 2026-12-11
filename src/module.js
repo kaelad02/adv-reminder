@@ -3,7 +3,7 @@ import MidiRollerHooks from "./rollers/midi.js";
 import ReadySetRollHooks from "./rollers/rsr.js";
 import SamplePackBuilder from "./sample-pack.js";
 import { applySettings, ButtonStyle, initSettings } from "./settings.js";
-import { debug, debugEnabled, log } from "./util.js";
+import {debug, debugEnabled, getMidiValue, log} from "./util.js";
 import DaeIntegration from "./dae-integration.js";
 
 const TextEditor = foundry.applications.ux.TextEditor.implementation;
@@ -39,10 +39,8 @@ function applyMidiCustom(actor, change) {
   ];
   if (supportedKeys.some((k) => change.key.startsWith(k))) {
     // update the actor
-    if (typeof change.value !== "string") foundry.utils.setProperty(actor, change.key, change.value);
-    else if (["true", "1"].includes(change.value.trim())) foundry.utils.setProperty(actor, change.key, true);
-    else if (["false", "0"].includes(change.value.trim())) foundry.utils.setProperty(actor, change.key, false);
-    else foundry.utils.setProperty(actor, change.key, change.value);
+    const changeValue = getMidiValue(change.value);
+    foundry.utils.setProperty(actor, change.key, changeValue);
   }
 }
 
@@ -120,13 +118,17 @@ Hooks.on("renderD20RollConfigurationDialog", (dialog, html) => {
   } else {
     if (advSources.advantages?.suppressed?.length)
       addSources("fas fa-circle-xmark", "adv-reminder.Source.Advantage.suppressed", advSources.advantages.suppressed);
-    else
+    else {
       addSources("fas fa-angle-up", "adv-reminder.Source.Advantage.prefix", advSources.advantages?.labels);
+      addSources("fas fa-minus", "adv-reminder.Source.Advantage.subtract", advSources.advantages?.subtracted);
+    }
 
     if (advSources.disadvantages?.suppressed?.length)
       addSources("fas fa-circle-xmark", "adv-reminder.Source.Disadvantage.suppressed", advSources.disadvantages.suppressed);
-    else
+    else {
       addSources("fas fa-angle-down", "adv-reminder.Source.Disadvantage.prefix", advSources.disadvantages?.labels);
+      addSources("fas fa-minus", "adv-reminder.Source.Disadvantage.subtract", advSources.disadvantages?.subtracted);
+    }
   }
 });
 

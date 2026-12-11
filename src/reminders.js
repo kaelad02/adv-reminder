@@ -84,16 +84,25 @@ export class AdvantageAccumulator {
     // Apply the roll mode changes
     for ( let change of changes ) {
       const delta = Number(change.value);
-      switch ( change.mode ) {
+      // TODO remove CONST.ACTIVE_EFFECT_MODES when v14 is minimum
+      const modeOrType = game.release.generation < 14 ? change.mode : change.type;
+      switch ( modeOrType ) {
+        case "add":
         case CONST.ACTIVE_EFFECT_MODES.ADD:
           this._applyChangeAdd(delta, change);
           break;
+        case "subtract":
+          this._applyChangeSubtract(delta, change);
+          break;
+        case "override":
         case CONST.ACTIVE_EFFECT_MODES.OVERRIDE:
           this._applyChangeOverride(delta, change);
           break;
+        case "upgrade":
         case CONST.ACTIVE_EFFECT_MODES.UPGRADE:
           this._applyChangeUpgrade(delta, change);
           break;
+        case "downgrade":
         case CONST.ACTIVE_EFFECT_MODES.DOWNGRADE:
           this._applyChangeDowngrade(delta, change);
           break;
@@ -105,6 +114,12 @@ export class AdvantageAccumulator {
     // Add a source of advantage or disadvantage.
     if (delta === 1) this.counts.advantages.count++;
     else if (delta === -1) this.counts.disadvantages.count++;
+  }
+
+  _applyChangeSubtract(delta, change) {
+    // Remove a source of advantage or disadvantage
+    if (delta === 1) this.counts.advantages.count--;
+    else if (delta === -1) this.counts.disadvantages.count--;
   }
 
   _applyChangeOverride(delta, change) {
@@ -606,18 +621,14 @@ export class CriticalReminder extends BaseReminder {
 
     // get the Range directly from the actor's flags
     if (targetActor) {
-      const grantsCriticalRange =
-        foundry.utils.getProperty(targetActor, "flags.midi-qol.grants.critical.range") || -Infinity;
-      this._adjustRange(distanceFn, grantsCriticalRange);
+      const grantsCriticalRange = foundry.utils.getProperty(targetActor, "flags.midi-qol.grants.critical.range");
+      if (grantsCriticalRange) this._adjustRange(distanceFn, grantsCriticalRange);
     }
   }
 
   _adjustRange(distanceFn, grantsCriticalRange) {
-    // adjust the Range flag to look like a boolean like the rest
-    if ("grants.critical.range" in this.targetFlags) {
-      const distance = distanceFn();
-      this.targetFlags["grants.critical.range"] = distance <= grantsCriticalRange;
-    }
+    // set the Range flag to look like a boolean like the rest
+    this.targetFlags["grants.critical.range"] = distanceFn() <= grantsCriticalRange;
   }
 
   static AccumulatorClass = CriticalAccumulator;

@@ -1,3 +1,14 @@
+# 5.2.0
+
+- feature: verified with Foundry v14 and dnd5e system 5.3.3
+- feature: v14 compatibility for settings app
+- feature: v14 message changes: auto-fail chat message uses style and messageMode
+- feature: v14 active effect changes: `value` can be boolean or number, `change.mode` replaced by `change.type`, support Subtract type, and update DAE integration to use `"custom"`
+- feature: v14 fix `getDistanceToTargetFn` since `canvas.grid.measureDistances` is deprecated
+- feature: address settings app v13 TODOs
+- bug fix: small fix for RSR tool checks
+- bug fix: `flags.midi-qol.grants.critical.range` not working
+
 # 5.1.2
 
 - feature: address one more v13 deprecation
