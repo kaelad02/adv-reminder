@@ -93,7 +93,7 @@ export default class CoreRollerHooks {
     const actor = config.subject;
     const abilityId = config.ability;
     const failChecker = new AbilitySaveFail(actor, abilityId);
-    if (failChecker.fails(message)) return false;
+    if (failChecker.fails(config, dialog)) return;
 
     const { messages, reminder } = this.applyKeybindings(config, dialog);
 

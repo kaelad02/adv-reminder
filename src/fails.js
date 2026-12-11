@@ -26,10 +26,11 @@ class BaseFail {
 
   /**
    * Check for auto-fail flags to see if this roll should fail.
-   * @param {object} message the message configuration
+   * @param {object} config the roll configuration
+   * @param {object} dialog the dialog configuration
    * @returns true if the roll should fail, false if it may continue
    */
-  fails(message) {
+  fails(config, dialog) {
     debug("checking for fail flags for the roll");
 
     // get the active effect keys that will fail
@@ -41,28 +42,13 @@ class BaseFail {
       failKeys.reduce((accum, curr) => actorFlags[curr] || accum, false) ||
       this.actor.hasConditionEffect(this.failCondition);
     if (shouldFail) {
-      this.toMessage(message.data, message.rollMode);
+      // skip the roll dialog and force a 1 to fail the roll
+      dialog.configure = false;
+      const roll = config.rolls[0];
+      roll.options.maximum = 1;
+      roll.parts = [];
     }
     return shouldFail;
-  }
-
-  async toMessage(messageData, rollMode) {
-    // content that immatates a die roll
-    const content = await foundry.applications.handlebars.renderTemplate("modules/adv-reminder/templates/fail-dice-roll.hbs");
-    // merge basic data with child's data
-    const chatData = foundry.utils.mergeObject(
-      {
-        user: game.user.id,
-        style: CONST.CHAT_MESSAGE_STYLES.OTHER,
-        content,
-      },
-      messageData
-    );
-    // apply the roll mode to adjust message visibility
-    ChatMessage.applyRollMode(chatData, CONFIG.Dice.BasicRoll.getMessageMode());
-
-    // create the chat message
-    return ChatMessage.create(chatData);
   }
 }
 
