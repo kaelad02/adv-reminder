@@ -59,9 +59,7 @@ class BaseFail {
       messageData
     );
     // apply the roll mode to adjust message visibility
-    // TODO use CONFIG.Dice.BasicRoll.getMessageMode() when dnd5e 5.3.2 is minimum
-    rollMode ??= game.settings.get("core", game.release.generation < 14 ? "rollMode" : "messageMode")
-    ChatMessage.applyRollMode(chatData, rollMode);
+    ChatMessage.applyRollMode(chatData, CONFIG.Dice.BasicRoll.getMessageMode());
 
     // create the chat message
     return ChatMessage.create(chatData);

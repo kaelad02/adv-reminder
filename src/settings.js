@@ -213,14 +213,10 @@ class ButtonStyleConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       // Widen
       {
         field: fields.wide, value: source.wide,
-        // TODO remove once Foundry v14 is the minimum
-        outer: { field: fields.wide, value: source.wide }
       },
       // Style
       {
         field: fields.color, value: source.color,
-        // TODO remove once Foundry v14 is the minimum
-        outer: { field: fields.color, value: source.color }
       },
       // Custom
       {
