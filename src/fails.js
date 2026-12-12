@@ -24,7 +24,7 @@ class BaseFail {
     debug("failKeys", failKeys);
 
     const shouldFail =
-      failKeys.reduce((accum, curr) => actorFlags[curr] || accum, false) ||
+      failKeys.some(key => foundry.utils.getProperty(this.actor, key) === true) ||
       this.actor.hasConditionEffect(this.failCondition);
     if (shouldFail) {
       // skip the roll dialog and force a 1 to fail the roll
