@@ -74,10 +74,7 @@ class LabelAccumulator extends LabelMixin(AdvantageAccumulator) {
    */
   applyRollModes(actor, rollModes) {
     const source = actor._source;
-    const localize = (l) => {
-      const first = (typeof l === "string") ? game.i18n.localize(l) : game.i18n.format(l.stringId, l.data);
-      return `${first} ${game.i18n.localize("DND5E.AdvantageMode")}`;
-    };
+    const localize = (l) => (typeof l === "string") ? game.i18n.localize(l) : game.i18n.format(l.stringId, l.data);
 
     Object.entries(rollModes).forEach(([key, label]) => {
       const mode = foundry.utils.getProperty(source, key);

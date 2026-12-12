@@ -364,8 +364,8 @@ export class AbilityCheckReminder extends AbilityBaseReminder {
 
     const modes = {};
     modes[`system.abilities.${this.abilityId}.check.roll.mode`] = {
-      stringId: "DND5E.ABILITY.Configure.CheckLabel",
-      data: { ability: abilityLabel }
+      stringId: "DND5E.ABILITY.Formatter.Check.AdvantageMode",
+      data: { name: abilityLabel }
     };
     return modes;
   }
@@ -415,8 +415,8 @@ export class AbilitySaveReminder extends AbilityBaseReminder {
 
     const modes = {};
     modes[`system.abilities.${this.abilityId}.save.roll.mode`] = {
-      stringId: "DND5E.ABILITY.Configure.SaveLabel",
-      data: { ability: abilityLabel }
+      stringId: "DND5E.ABILITY.Formatter.Save.AdvantageMode",
+      data: { name: abilityLabel }
     };
     return modes;
   }
@@ -438,7 +438,7 @@ export class AbilitySaveReminder extends AbilityBaseReminder {
 export class ConcentrationReminder extends AbilitySaveReminder {
   get rollModes() {
     const modes = super.rollModes;
-    modes["system.attributes.concentration.roll.mode"] = "DND5E.Concentration";
+    modes["system.attributes.concentration.roll.mode"] = "DND5E.CONCENTRATION.FIELDS.attributes.concentration.roll.mode.label";
     return modes;
   }
 }
@@ -473,8 +473,8 @@ export class SkillReminder extends AbilityCheckReminder {
 
     const modes = super.rollModes;
     modes[`system.skills.${this.skillId}.roll.mode`] = {
-      stringId: "DND5E.ROLL.Section",
-      data: { label: skillLabel }
+      stringId: "DND5E.ABILITY.Formatter.Check.AdvantageMode",
+      data: { name: skillLabel }
     };
     return modes;
   }
@@ -506,8 +506,8 @@ export class ToolReminder extends AbilityCheckReminder {
 
     const modes = super.rollModes;
     modes[`system.tools.${this.toolId}.roll.mode`] = {
-      stringId: "DND5E.ROLL.Section",
-      data: { label: toolLabel }
+      stringId: "DND5E.ABILITY.Formatter.Check.AdvantageMode",
+      data: { name: toolLabel }
     };
     return modes;
   }
@@ -525,7 +525,7 @@ export class ToolReminder extends AbilityCheckReminder {
 export class InitiativeReminder extends AbilityCheckReminder {
   get rollModes() {
     const modes = super.rollModes;
-    modes["system.attributes.init.roll.mode"] = "DND5E.Initiative";
+    modes["system.attributes.init.roll.mode"] = "DND5E.INITIATIVE.FIELDS.attributes.init.roll.mode.label";
     return modes;
   }
 }
@@ -553,7 +553,7 @@ export class DeathSaveReminder extends AbilityBaseReminder {
 
   get rollModes() {
     return {
-      "system.attributes.death.roll.mode": "DND5E.DeathSave"
+      "system.attributes.death.roll.mode": "DND5E.DEATH.FIELDS.attributes.death.roll.mode.label"
     };
   }
 }
