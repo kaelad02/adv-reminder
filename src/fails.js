@@ -6,23 +6,9 @@ class BaseFail {
     this.actor = actor;
   }
 
-  /**
-   * Get the midi-qol flags on the actor, flattened.
-   * @param {Actor5e} actor
-   * @returns {object} the midi-qol flags on the actor, flattened
-   */
-  _getFlags(actor) {
-    const midiFlags = actor?.flags["midi-qol"] || {};
-    return foundry.utils.flattenObject(midiFlags);
-  }
+  get failKeys() {}
 
-  get failKeys() {
-    return ["fail.all"];
-  }
-
-  get failCondition() {
-    return undefined;
-  }
+  get failCondition() {}
 
   /**
    * Check for auto-fail flags to see if this roll should fail.
@@ -37,7 +23,6 @@ class BaseFail {
     const failKeys = this.failKeys;
     debug("failKeys", failKeys);
 
-    const actorFlags = this._getFlags(this.actor);
     const shouldFail =
       failKeys.reduce((accum, curr) => actorFlags[curr] || accum, false) ||
       this.actor.hasConditionEffect(this.failCondition);
@@ -62,11 +47,10 @@ export class AbilitySaveFail extends BaseFail {
 
   /** @override */
   get failKeys() {
-    return super.failKeys.concat([
-      "fail.ability.all",
-      `fail.ability.save.all`,
-      `fail.ability.save.${this.abilityId}`,
-    ]);
+    return [
+      "system.rolls.ability.save.fail",
+      `system.abilities.${this.abilityId}.save.roll.fail`,
+    ];
   }
 
   /** @override */
