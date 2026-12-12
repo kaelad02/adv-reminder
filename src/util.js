@@ -78,19 +78,28 @@ export function getApplicableChanges(actor, filterFn = () => true) {
   // copied from Actor#applyActiveEffects
 
   const changes = [];
-  for ( const effect of actor.allApplicableEffects() ) {
-    if ( !effect.active ) continue;
-    changes.push(...effect.changes
-      .filter(filterFn)  // added filter step
-      .map(change => {
-        const c = foundry.utils.deepClone(change);
-        c.effect = effect;
-        c.priority = c.priority ?? (c.mode * 10);
-        return c;
-      }));
-    // removed adding to this.statuses
+  const rollData = actor.getRollData();
+  const dataByEffect = new Map();
+
+  for (const phase of ["initial", "final"]) {
+    const changesForPhase = [];
+    for (const effect of actor.allApplicableEffects()) {
+      if (!effect.active) continue;
+      const makeReplacementData = () => effect.getReplacementData(rollData);
+      const replacementData = dataByEffect.getOrInsertComputed(effect, makeReplacementData);
+      for (const change of effect.system.changes) {
+        if (!filterFn(change)) continue;
+        if (change.key === "" || change.key?.startsWith("token.") || !effect.shouldApplyChange(change, { phase, replacementData })) continue;
+        const copy = foundry.utils.deepClone(change);
+        copy.effect = effect;
+        changesForPhase.push(copy);
+      }
+    }
+    changesForPhase.sort((a, b) => a.priority - b.priority);
+    ActiveEffect._shimChanges(changes);
+    changes.push(...changesForPhase);
   }
-  changes.sort((a, b) => a.priority - b.priority);
+  
   return changes;
 }
 
