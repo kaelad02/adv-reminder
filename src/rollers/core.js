@@ -114,10 +114,13 @@ export default class CoreRollerHooks {
     if (config[CoreRollerHooks.PROCESSED_PROP]) return;
     config[CoreRollerHooks.PROCESSED_PROP] = true;
 
-    const { messages, reminder } = this.applyKeybindings(config, dialog);
-
     const actor = config.subject;
     const abilityId = config.ability;
+    const failChecker = new AbilitySaveFail(actor, abilityId);
+    if (failChecker.fails(config, dialog)) return;
+
+    const { messages, reminder } = this.applyKeybindings(config, dialog);
+
     if (messages) {
       new ConcentrationMessage(actor, abilityId).addMessage(dialog);
       if (showSources) new ConcentrationSource(actor, abilityId).updateOptions(dialog);

@@ -96,6 +96,9 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = config.ability;
+    const failChecker = new AbilitySaveFail(actor, abilityId);
+    if (failChecker.fails(config, dialog)) return;
+
     if (this._doMessages(config, dialog)) {
       new ConcentrationMessage(actor, abilityId).addMessage(dialog);
       if (showSources) new ConcentrationSource(actor, abilityId).updateOptions(dialog);
