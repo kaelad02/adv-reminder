@@ -279,7 +279,7 @@ export class InitiativeSource extends SourceMixin(InitiativeReminder) {
     const flagKeys = flags.map(flag => `flags.dnd5e.${flag}`);
     this.actor.appliedEffects
       .forEach((effect) => {
-        const hasFlag = effect.changes
+        const hasFlag = effect.system.changes
           .map(change => change.key)
           .some(key => flagKeys.includes(key));
         if (hasFlag) accumulator.advantage(effect.link);
