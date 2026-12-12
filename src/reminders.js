@@ -286,6 +286,19 @@ export class AttackReminder extends BaseReminder {
     return conditions;
   }
 
+  get rollModes() {
+    const abilityLabel = CONFIG.DND5E.abilities[this.abilityId]?.label ?? "";
+
+    const modes = {};
+    modes["system.rolls.attack.mode"] = "DND5E.ROLL.FIELDS.rolls.attack.mode.label";
+    modes[`system.rolls.attack.${this.actionType}.mode`] = `DND5E.ROLL.FIELDS.rolls.attack.${this.actionType}.mode.label`;
+    modes[`system.abilities.${this.abilityId}.attack.roll.mode`] = {
+      stringId: "DND5E.ABILITY.Formatter.Attack.AdvantageMode",
+      data: { name: abilityLabel }
+    };
+    return modes;
+  }
+
   _customUpdateOptions(accumulator) {
     // process target flags
     const grantsAdvKeys = [
@@ -363,6 +376,7 @@ export class AbilityCheckReminder extends AbilityBaseReminder {
     const abilityLabel = CONFIG.DND5E.abilities[this.abilityId]?.label ?? "";
 
     const modes = {};
+    modes["system.rolls.ability.check.mode"] = "DND5E.ROLL.FIELDS.rolls.ability.check.mode.label";
     modes[`system.abilities.${this.abilityId}.check.roll.mode`] = {
       stringId: "DND5E.ABILITY.Formatter.Check.AdvantageMode",
       data: { name: abilityLabel }
@@ -414,6 +428,7 @@ export class AbilitySaveReminder extends AbilityBaseReminder {
     const abilityLabel = CONFIG.DND5E.abilities[this.abilityId]?.label ?? "";
 
     const modes = {};
+    modes["system.rolls.ability.save.mode"] = "DND5E.ROLL.FIELDS.rolls.ability.save.mode.label";
     modes[`system.abilities.${this.abilityId}.save.roll.mode`] = {
       stringId: "DND5E.ABILITY.Formatter.Save.AdvantageMode",
       data: { name: abilityLabel }
@@ -472,6 +487,7 @@ export class SkillReminder extends AbilityCheckReminder {
     const skillLabel = CONFIG.DND5E.skills[this.skillId]?.label ?? "";
 
     const modes = super.rollModes;
+    modes["system.rolls.ability.skill.mode"] = "DND5E.ROLL.FIELDS.rolls.ability.skill.mode.label";
     modes[`system.skills.${this.skillId}.roll.mode`] = {
       stringId: "DND5E.ABILITY.Formatter.Check.AdvantageMode",
       data: { name: skillLabel }
@@ -505,6 +521,7 @@ export class ToolReminder extends AbilityCheckReminder {
     const toolLabel = dnd5e.documents.Trait.keyLabel(this.toolId, { trait: "tool" });
 
     const modes = super.rollModes;
+    modes["system.rolls.ability.tool.mode"] = "DND5E.ROLL.FIELDS.rolls.ability.tool.mode.label";
     modes[`system.tools.${this.toolId}.roll.mode`] = {
       stringId: "DND5E.ABILITY.Formatter.Check.AdvantageMode",
       data: { name: toolLabel }
