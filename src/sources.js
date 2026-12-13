@@ -236,6 +236,29 @@ const SourceMixin = (superclass) =>
       // apply Active Effect Rules
       if (this.rules) accumulator.applyRules(this.rules);
     }
+
+    /**
+     * Check _source to see if a `dnd5e` flag is set directly on the actor.
+     */
+    _applyFlagSource(accumulator, flags) {
+      flags
+        .filter(flag => foundry.utils.getProperty(this.actor._source, `flags.dnd5e.${flag}`))
+        .forEach(flag => accumulator.advantage(CONFIG.DND5E.characterFlags[flag]?.name));
+    }
+
+    /**
+     * Check active effects for any `dnd5e` flags.
+     */
+    _applyFlagEffects(accumulator, flags) {
+      const flagKeys = flags.map(flag => `flags.dnd5e.${flag}`);
+      this.actor.appliedEffects
+        .forEach((effect) => {
+          const hasFlag = effect.system.changes
+            .map(change => change.key)
+            .some(key => flagKeys.includes(key));
+          if (hasFlag) accumulator.advantage(effect.link);
+        });
+    }
   };
 
 export class AttackSource extends SourceMixin(AttackReminder) {}
@@ -267,6 +290,14 @@ export class SkillSource extends SourceMixin(SkillReminder) {
       if (equippedArmor && equippedArmor.system.properties.has("stealthDisadvantage"))
         accumulator.disadvantage(equippedArmor.link);
     }
+
+    // similar to CreatureTemplate#prepareSkill for remarkableAthlete
+    if (CONFIG.DND5E.characterFlags.remarkableAthlete.skills.includes(this.skillId) &&
+      dnd5e.settings.rulesVersion === "modern") {
+      const flags = ["remarkableAthlete"];
+      this._applyFlagSource(accumulator, flags);
+      this._applyFlagEffects(accumulator, flags);
+    }
   }
 }
 
@@ -290,29 +321,6 @@ export class InitiativeSource extends SourceMixin(InitiativeReminder) {
       this._applyFlagSource(accumulator, flags);
       this._applyFlagEffects(accumulator, flags);
     }
-  }
-
-  /**
-   * Check _source to see if some initiative advantage flags are set directly on the actor.
-   */
-  _applyFlagSource(accumulator, flags) {
-    flags
-      .filter(flag => foundry.utils.getProperty(this.actor._source, `flags.dnd5e.${flag}`))
-      .forEach(flag => accumulator.advantage(CONFIG.DND5E.characterFlags[flag]?.name));
-  }
-
-  /**
-   * Check active effects for any initiative advantage flags.
-   */
-  _applyFlagEffects(accumulator, flags) {
-    const flagKeys = flags.map(flag => `flags.dnd5e.${flag}`);
-    this.actor.appliedEffects
-      .forEach((effect) => {
-        const hasFlag = effect.system.changes
-          .map(change => change.key)
-          .some(key => flagKeys.includes(key));
-        if (hasFlag) accumulator.advantage(effect.link);
-      });
   }
 }
 
