@@ -82,8 +82,27 @@ export default function commonTestInit() {
       fields: {
         AdvantageModeField: {}
       }
+    },
+    documents: {
+      AppliedRules: {
+        collect: () => new RulesIterator()
+      }
     }
   };
+
+  class RulesIterator extends Iterator {
+    filterWith() {
+      return this;
+    }
+
+    toAdvantageCounts() {
+      return {
+        override: null,
+        advantages: { count: 0, suppressed: false },
+        disadvantages: { count: 0, suppressed: false }
+      };
+    }
+  }
 
   dnd5e.dataModels.fields.AdvantageModeField.getCounts = function (model, keyPath) {
     keyPath = foundry.utils.getType(keyPath) === "Object" ? keyPath.key : keyPath;
