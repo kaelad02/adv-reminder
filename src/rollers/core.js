@@ -75,16 +75,19 @@ export default class CoreRollerHooks {
     const target = getTarget();
     const distanceFn = getDistanceToTargetFn(message.data.speaker);
     const activity = config.subject;
+    // copied from AttackActivity#rollAttack
+    const rollData = activity.item.getRollData({ roll: { ability: activity.ability, attackMode: config.attackMode } });
+    const rules = { category: "attack", actor: activity.actor, item: activity.item, rollData };
 
     if (messages) {
       new AttackMessage(activity.actor, target, activity).addMessage(dialog);
-      if (showSources) new AttackSource(activity.actor, target, activity, distanceFn).updateOptions(dialog);
+      if (showSources) new AttackSource(activity.actor, rules, target, activity, distanceFn).updateOptions(dialog);
     }
-    if (reminder) new AttackReminder(activity.actor, target, activity, distanceFn).updateOptions(config.rolls[0].options);
+    if (reminder) new AttackReminder(activity.actor, rules, target, activity, distanceFn).updateOptions(config.rolls[0].options);
   }
 
   preRollSavingThrowV2(config, dialog, message) {
-    debug("preRollSavingThrowV2 hook called");
+    debug("preRollSavingThrowV2 hook called", config, dialog, message);
 
     // check if we've already processed this roll
     if (config[CoreRollerHooks.PROCESSED_PROP]) return;
@@ -99,16 +102,19 @@ export default class CoreRollerHooks {
 
     const messageId = config.event?.currentTarget?.dataset?.messageId;
     const activity = messageId ? game.messages.get(messageId).getAssociatedActivity() : undefined;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "save", actor, rollData };
 
     if (messages) {
       new AbilitySaveMessage(actor, abilityId).addMessage(dialog);
-      if (showSources) new AbilitySaveSource(actor, abilityId, activity).updateOptions(dialog);
+      if (showSources) new AbilitySaveSource(actor, rules, abilityId, activity).updateOptions(dialog);
     }
-    if (reminder) new AbilitySaveReminder(actor, abilityId, activity).updateOptions(config.rolls[0].options);
+    if (reminder) new AbilitySaveReminder(actor, rules, abilityId, activity).updateOptions(config.rolls[0].options);
   }
 
   preRollConcentrationV2(config, dialog, message) {
-    debug("preRollConcentrationV2 hook called");
+    debug("preRollConcentrationV2 hook called", config, dialog, message);
 
     // check if we've already processed this roll
     if (config[CoreRollerHooks.PROCESSED_PROP]) return;
@@ -121,15 +127,19 @@ export default class CoreRollerHooks {
 
     const { messages, reminder } = this.applyKeybindings(config, dialog);
 
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "save", actor, rollData };
+
     if (messages) {
       new ConcentrationMessage(actor, abilityId).addMessage(dialog);
-      if (showSources) new ConcentrationSource(actor, abilityId).updateOptions(dialog);
+      if (showSources) new ConcentrationSource(actor, rules, abilityId).updateOptions(dialog);
     }
-    if (reminder) new ConcentrationReminder(actor, abilityId).updateOptions(config.rolls[0].options);
+    if (reminder) new ConcentrationReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
   }
 
   preRollAbilityCheckV2(config, dialog, message) {
-    debug("preRollAbilityCheckV2 hook called");
+    debug("preRollAbilityCheckV2 hook called", config, dialog, message);
 
     // check if we've already processed this roll
     if (config[CoreRollerHooks.PROCESSED_PROP]) return;
@@ -139,15 +149,19 @@ export default class CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = config.ability;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "check", actor, rollData };
+
     if (messages) {
       new AbilityCheckMessage(actor, abilityId).addMessage(dialog);
-      if (showSources) new AbilityCheckSource(actor, abilityId).updateOptions(dialog);
+      if (showSources) new AbilityCheckSource(actor, rules, abilityId).updateOptions(dialog);
     }
-    if (reminder) new AbilityCheckReminder(actor, abilityId).updateOptions(config.rolls[0].options);
+    if (reminder) new AbilityCheckReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
   }
 
   preRollSkillV2(config, dialog, message) {
-    debug("preRollSkillV2 hook called");
+    debug("preRollSkillV2 hook called", config, dialog, message);
 
     // check if we've already processed this roll
     if (config[CoreRollerHooks.PROCESSED_PROP]) return;
@@ -160,15 +174,26 @@ export default class CoreRollerHooks {
     const skillId = config.skill;
     const doubleProf = this.isDoubleProf(config);
     const pace = dnd5e.dataModels.actor.TravelField.getTravelPaceMode(config.pace, config.skill);
+    // copied from Actor5e#rollSkillTool
+    const rollData = actor.getRollData({ roll: true });
+    rollData.roll = {
+      ability,
+      proficient: dnd5e.dataModels.actor.CommonTemplate
+        .calculateSkillToolProficiency(actor, ability, config).multiplier >= 1,
+      skill: skillId,
+      type: "skill",
+    };
+    const rules = { category: "check", actor, rollData };
+
     if (messages) {
       new SkillMessage(actor, ability, skillId).addMessage(dialog);
-      if (showSources) new SkillSource(actor, ability, skillId, doubleProf, pace).updateOptions(dialog);
+      if (showSources) new SkillSource(actor, rules, ability, skillId, doubleProf, pace).updateOptions(dialog);
     }
-    if (reminder) new SkillReminder(actor, ability, skillId, doubleProf, pace).updateOptions(config.rolls[0].options);
+    if (reminder) new SkillReminder(actor, rules, ability, skillId, doubleProf, pace).updateOptions(config.rolls[0].options);
   }
 
   preRollToolV2(config, dialog, message) {
-    debug("preRollToolV2 hook called");
+    debug("preRollToolV2 hook called", config, dialog, message);
 
     // check if we've already processed this roll
     if (config[CoreRollerHooks.PROCESSED_PROP]) return;
@@ -180,15 +205,26 @@ export default class CoreRollerHooks {
     const ability = config.ability;
     const toolId = config.tool;
     const doubleProf = this.isDoubleProf(config);
+    // copied from Actor5e#rollSkillTool
+    const rollData = actor.getRollData({ roll: true });
+    rollData.roll = {
+      ability,
+      proficient: dnd5e.dataModels.actor.CommonTemplate
+        .calculateSkillToolProficiency(actor, ability, config).multiplier >= 1,
+      tool: toolId,
+      type: "tool",
+    };
+    const rules = { category: "check", actor, rollData };
+
     if (messages) {
       new ToolMessage(actor, ability, toolId).addMessage(dialog);
-      if (showSources) new ToolSource(actor, ability, toolId, doubleProf).updateOptions(dialog);
+      if (showSources) new ToolSource(actor, rules, ability, toolId, doubleProf).updateOptions(dialog);
     }
-    if (reminder) new ToolReminder(actor, ability, toolId, doubleProf).updateOptions(config.rolls[0].options);
+    if (reminder) new ToolReminder(actor, rules, ability, toolId, doubleProf).updateOptions(config.rolls[0].options);
   }
 
   preRollInitiativeDialogV2(config, dialog, message) {
-    debug("preRollInitiativeDialogV2 hook called");
+    debug("preRollInitiativeDialogV2 hook called", config, dialog, message);
 
     // check if we've already processed this roll
     if (config[CoreRollerHooks.PROCESSED_PROP]) return;
@@ -198,15 +234,19 @@ export default class CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = actor.system.attributes?.init?.ability || CONFIG.DND5E.defaultAbilities.initiative;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "check", actor, rollData };
+
     if (messages) {
       new InitiativeMessage(actor, abilityId).addMessage(dialog);
-      if (showSources) new InitiativeSource(actor, abilityId).updateOptions(dialog);
+      if (showSources) new InitiativeSource(actor, rules, abilityId).updateOptions(dialog);
     }
-    if (reminder) new InitiativeReminder(actor, abilityId).updateOptions(config.rolls[0].options);
+    if (reminder) new InitiativeReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
   }
 
   preRollDeathSaveV2(config, dialog, message) {
-    debug("preRollDeathSaveV2 hook called");
+    debug("preRollDeathSaveV2 hook called", config, dialog, message);
 
     // check if we've already processed this roll
     if (config[CoreRollerHooks.PROCESSED_PROP]) return;
@@ -215,11 +255,15 @@ export default class CoreRollerHooks {
     const { messages, reminder } = this.applyKeybindings(config, dialog);
 
     const actor = config.subject;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "save", actor, rollData };
+
     if (messages) {
       new DeathSaveMessage(actor).addMessage(dialog);
-      if (showSources) new DeathSaveSource(actor).updateOptions(dialog);
+      if (showSources) new DeathSaveSource(actor, rules).updateOptions(dialog);
     }
-    if (reminder) new DeathSaveReminder(actor).updateOptions(config.rolls[0].options);
+    if (reminder) new DeathSaveReminder(actor, rules).updateOptions(config.rolls[0].options);
   }
 
   preRollDamageV2(config, dialog, message) {

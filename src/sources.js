@@ -126,6 +126,37 @@ class LabelAccumulator extends LabelMixin(AdvantageAccumulator) {
     if (delta === -1) this.counts.disadvantages.labels.push(change.effect.link);
   }
 
+  /**
+   * Apply labels from the Active Effect rules for this roll.
+   * @param rules
+   */
+  applyRules(rules) {
+    debug("applyRules rules", rules);
+    dnd5e.documents.AppliedRules.collect(`${rules.category}:advantage`, rules.actor, rules.item)
+      .filterWith(rules.rollData)
+      .filter(change => change.value !== "" && change.value != null)
+      .forEach(change => {
+        const value = String(change.value);
+        // copied from RulesIterator#toAdvantageCounts
+        switch(value) {
+          // 1 - Add advantage
+          case "1":
+          case "+1": this.counts.advantages.labels.push(change.effect.link); break;
+          // -1 - Add disadvantage
+          case "-1": this.counts.disadvantages.labels.push(change.effect.link); break;
+          // =1 - Always advantage
+          case "=1":
+          case "=+1": this.counts.override = {label: change.effect.link, mode: 1}; break;
+          // =-1 - Always disadvantage
+          case "=-1": this.counts.override = {label: change.effect.link, mode: -1}; break;
+          // >=0 - Cannot have disadvantage
+          case ">=0": this.counts.disadvantages.suppressed.push(change.effect.link); break;
+          // <=0 - Cannot have advantage
+          case "<=0": this.counts.advantages.suppressed.push(change.effect.link); break;
+        }
+      });
+  }
+
   applyFlags(actorFlags, advKeys, disKeys) {
     advKeys.forEach((key) => this.counts.advantages.labels.push(...(actorFlags[key] ?? [])));
     disKeys.forEach((key) => this.counts.disadvantages.labels.push(...(actorFlags[key] ?? [])));
@@ -183,7 +214,7 @@ const SourceMixin = (superclass) =>
 
     static UpdateMessage = "checking for adv/dis effects to display their source";
 
-    _rollModeCounts(rollModes) {
+    _rollModeCounts(rollModes, rules) {
       return {
         override: null, // if overridden, should be { label: "foo", mode: 1 }
         advantages: { labels: [], subtracted: [], suppressed: [] },
@@ -201,6 +232,9 @@ const SourceMixin = (superclass) =>
         accumulator.applyRollModes(this.actor, rollModes);
         accumulator.applyRollModeEffects(this.actor, Object.keys(rollModes));
       }
+
+      // apply Active Effect Rules
+      if (this.rules) accumulator.applyRules(this.rules);
     }
   };
 

@@ -165,11 +165,13 @@ export class AdvantageAccumulator {
 }
 
 class BaseReminder {
-  constructor(actor) {
+  constructor(actor, rules) {
     /** @type {Actor5e} */
     this.actor = actor;
     /** @type {object} */
     this.actorFlags = this._getFlags(actor);
+    /** @type {object} */
+    this.rules = rules;
   }
 
   /**
@@ -203,7 +205,7 @@ class BaseReminder {
     debug("advConditions", advConditions, "disConditions", disConditions);
 
     // get the underlying adv/dis counts to initialize the accumulator
-    const counts = this._rollModeCounts(this.rollModes, options);
+    const counts = this._rollModeCounts(this.rollModes, this.rules);
 
     // find matching keys, status effects, and update options
     const accumulator = new this.constructor.AccumulatorClass(counts);
@@ -213,27 +215,23 @@ class BaseReminder {
     accumulator.update(options);
   }
 
-  _rollModeCounts(rollModes, options) {
-    const counts = {
-      override: null,
-      advantages: { count: 0, suppressed: false },
-      disadvantages: { count: 0, suppressed: false }
-    };
-    if (foundry.utils.isEmpty(rollModes)) {
-      // no roll modes, initialize with options instead
-      if (options.advantage) counts.advantages.count++;
-      if (options.disadvantage) counts.disadvantages.count++;
-    } else {
-      // copied from AdvantageModeField#combineFields
-      for (const kp of Object.keys(rollModes)) {
-        const c = dnd5e.dataModels.fields.AdvantageModeField.getCounts(this.actor, kp);
-        const src = foundry.utils.getProperty(this.actor._source, kp) ?? 0;
-        if (c.override !== null) counts.override = c.override;
-        if (c.advantages.suppressed) counts.advantages.suppressed = true;
-        if (c.disadvantages.suppressed) counts.disadvantages.suppressed = true;
-        counts.advantages.count += c.advantages.count + Number(src === 1);
-        counts.disadvantages.count += c.disadvantages.count + Number(src === -1);
-      }
+  _rollModeCounts(rollModes, rules) {
+    debug("_rollModeCounts: rollModes and rules", rollModes, rules);
+
+    // start counts with the AE Rules
+    const counts = dnd5e.documents.AppliedRules.collect(`${rules.category}:advantage`, rules.actor, rules.item)
+      .filterWith(rules.rollData)
+      .toAdvantageCounts();
+
+    // copied from AdvantageModeField#combineFields
+    for (const kp of Object.keys(rollModes)) {
+      const c = dnd5e.dataModels.fields.AdvantageModeField.getCounts(this.actor, kp);
+      const src = foundry.utils.getProperty(this.actor._source, kp) ?? 0;
+      if (c.override !== null) counts.override = c.override;
+      if (c.advantages.suppressed) counts.advantages.suppressed = true;
+      if (c.disadvantages.suppressed) counts.disadvantages.suppressed = true;
+      counts.advantages.count += c.advantages.count + Number(src === 1);
+      counts.disadvantages.count += c.disadvantages.count + Number(src === -1);
     }
     return counts;
   }
@@ -242,8 +240,8 @@ class BaseReminder {
 }
 
 export class AttackReminder extends BaseReminder {
-  constructor(actor, targetActor, activity, distanceFn) {
-    super(actor);
+  constructor(actor, rules, targetActor, activity, distanceFn) {
+    super(actor, rules);
 
     /** @type {Actor5e} */
     this.targetActor = targetActor;
@@ -329,8 +327,8 @@ export class AttackReminder extends BaseReminder {
 }
 
 class AbilityBaseReminder extends BaseReminder {
-  constructor(actor, abilityId) {
-    super(actor);
+  constructor(actor, rules, abilityId) {
+    super(actor, rules);
 
     /** @type {string} */
     this.abilityId = abilityId;
@@ -386,8 +384,8 @@ export class AbilityCheckReminder extends AbilityBaseReminder {
 }
 
 export class AbilitySaveReminder extends AbilityBaseReminder {
-  constructor(actor, abilityId, activity) {
-    super(actor, abilityId);
+  constructor(actor, rules, abilityId, activity) {
+    super(actor, rules, abilityId);
 
     /** @type {string[]} */
     this.statuses = this._getStatuses(activity);
@@ -459,8 +457,8 @@ export class ConcentrationReminder extends AbilitySaveReminder {
 }
 
 export class SkillReminder extends AbilityCheckReminder {
-  constructor(actor, abilityId, skillId, doubleProf, pace) {
-    super(actor, abilityId);
+  constructor(actor, rules, abilityId, skillId, doubleProf, pace) {
+    super(actor, rules, abilityId);
 
     /** @type {string} */
     this.skillId = skillId;
@@ -508,8 +506,8 @@ export class SkillReminder extends AbilityCheckReminder {
 }
 
 export class ToolReminder extends AbilityCheckReminder {
-  constructor(actor, abilityId, toolId, doubleProf) {
-    super(actor, abilityId);
+  constructor(actor, rules, abilityId, toolId, doubleProf) {
+    super(actor, rules, abilityId);
 
     /** @type {string} */
     this.toolId = toolId;
@@ -548,8 +546,8 @@ export class InitiativeReminder extends AbilityCheckReminder {
 }
 
 export class DeathSaveReminder extends AbilityBaseReminder {
-  constructor(actor) {
-    super(actor, null);
+  constructor(actor, rules) {
+    super(actor, rules, null);
   }
 
   /** @override */
