@@ -20,8 +20,8 @@ describe("AbilitySaveFail no legit active effects", () => {
 });
 
 describe("AbilitySaveFail fail flags", () => {
-  test("saving throw with fail.all flag should fail", async () => {
-    const actor = createActorWithFlags("flags.midi-qol.fail.all");
+  test("saving throw with system.rolls.ability.save.fail flag should fail", async () => {
+    const actor = createActorWithFlags("system.rolls.ability.save.fail");
     const config = { rolls: [{ options: {}, parts: ["@mod"] }] };
     const dialog = {};
 
@@ -34,36 +34,8 @@ describe("AbilitySaveFail fail flags", () => {
     expect(config.rolls[0].parts).toEqual([]);
   });
 
-  test("saving throw with fail.ability.all flag should fail", async () => {
-    const actor = createActorWithFlags("flags.midi-qol.fail.ability.all");
-    const config = { rolls: [{ options: {}, parts: ["@mod"] }] };
-    const dialog = {};
-
-    const failChecker = new AbilitySaveFail(actor, "dex");
-    const shouldFail = failChecker.fails(config, dialog);
-
-    expect(shouldFail).toBe(true);
-    expect(dialog.configure).toBe(false);
-    expect(config.rolls[0].options.maximum).toBe(1);
-    expect(config.rolls[0].parts).toEqual([]);
-  });
-
-  test("saving throw with fail.ability.save.all flag should fail", async () => {
-    const actor = createActorWithFlags("flags.midi-qol.fail.ability.save.all");
-    const config = { rolls: [{ options: {}, parts: ["@mod"] }] };
-    const dialog = {};
-
-    const failChecker = new AbilitySaveFail(actor, "dex");
-    const shouldFail = failChecker.fails(config, dialog);
-
-    expect(shouldFail).toBe(true);
-    expect(dialog.configure).toBe(false);
-    expect(config.rolls[0].options.maximum).toBe(1);
-    expect(config.rolls[0].parts).toEqual([]);
-  });
-
-  test("saving throw with fail.ability.save.dex flag should fail a Dexterity save", async () => {
-    const actor = createActorWithFlags("flags.midi-qol.fail.ability.save.dex");
+  test("saving throw with system.abilities.dex.save.roll.fail flag should fail a Dexterity save", async () => {
+    const actor = createActorWithFlags("system.abilities.dex.save.roll.fail");
     const config = { rolls: [{ options: {}, parts: ["@mod"] }] };
     const dialog = {};
 

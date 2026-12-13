@@ -15,16 +15,22 @@ function createActorWithEffects(...keyValuePairs) {
       for (const pair of keyValuePairs) {
         yield createEffect(pair);
       }
-    }
+    },
+    getRollData: () => {},
   }
 }
 
 function createEffect([key, value]) {
   return {
     active: true,
-    changes: [
-      { key, value, mode: 0 },
-    ]
+    system: {
+      changes: [
+        {key, value, mode: 0},
+      ]
+    },
+    getReplacementData: () => {},
+    // treat all changes as being in the initial phase
+    shouldApplyChange: (change, options) => "initial" === options?.phase,
   };
 }
 

@@ -85,8 +85,11 @@ export function getApplicableChanges(actor, filterFn = () => true) {
     const changesForPhase = [];
     for (const effect of actor.allApplicableEffects()) {
       if (!effect.active) continue;
-      const makeReplacementData = () => effect.getReplacementData(rollData);
-      const replacementData = dataByEffect.getOrInsertComputed(effect, makeReplacementData);
+      let replacementData = dataByEffect.get(effect);
+      if (!replacementData) {
+        replacementData = effect.getReplacementData(rollData);
+        dataByEffect.set(effect, replacementData);
+      }
       for (const change of effect.system.changes) {
         if (!filterFn(change)) continue;
         if (change.key === "" || change.key?.startsWith("token.") || !effect.shouldApplyChange(change, { phase, replacementData })) continue;
@@ -99,7 +102,7 @@ export function getApplicableChanges(actor, filterFn = () => true) {
     ActiveEffect._shimChanges(changes);
     changes.push(...changesForPhase);
   }
-  
+
   return changes;
 }
 
