@@ -570,7 +570,8 @@ export class DeathSaveReminder extends AbilityBaseReminder {
 
   get rollModes() {
     return {
-      "system.attributes.death.roll.mode": "DND5E.DEATH.FIELDS.attributes.death.roll.mode.label"
+      "system.rolls.ability.save.mode": "DND5E.ROLL.FIELDS.rolls.ability.save.mode.label",
+      "system.attributes.death.roll.mode": "DND5E.DEATH.FIELDS.attributes.death.roll.mode.label",
     };
   }
 }
