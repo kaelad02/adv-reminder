@@ -1,3 +1,7 @@
+# 5.2.1
+
+- feature: support RSReforged instead of RSR
+
 # 5.2.0
 
 - feature: verified with Foundry v14 and dnd5e system 5.3.3
