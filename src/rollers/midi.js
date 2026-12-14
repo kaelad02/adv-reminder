@@ -165,7 +165,7 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const ability = config.ability;
     const skillId = config.skill;
     const doubleProf = this.isDoubleProf(config);
-    const pace = dnd5e.dataModels.shared.MovementField.getTravelPaceMode(config.pace, config.skill);
+    const pace = dnd5e.dataModels.actor.TravelField.getTravelPaceMode(config.pace, config.skill);
     new SkillMessage(actor, ability, skillId).addMessage(dialog);
     if (showSources) new MidiSkillSource(actor, ability, skillId, doubleProf, pace).updateOptions(dialog);
   }
