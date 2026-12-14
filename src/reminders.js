@@ -278,9 +278,9 @@ export class AttackReminder extends BaseReminder {
   }
 
   get disadvantageConditions() {
-    const conditions = ["advReminderDisadvantageAttack"];
-    if (this.abilityId === "str" || this.abilityId === "dex" || this.abilityId === "con")
-      conditions.push("advReminderDisadvantagePhysicalRolls");
+    // TODO workaround for https://github.com/foundryvtt/dnd5e/issues/7861 (move to AttackSource after)
+    const conditions = ["attackDisadvantage"];
+    if (CONFIG.DND5E.abilities[this.abilityId]?.type === "physical") conditions.push("physicalAttackDisadvantage");
     return conditions;
   }
 
@@ -347,8 +347,6 @@ class AbilityBaseReminder extends BaseReminder {
   }
 
   get disadvantageConditions() {
-    if (this.abilityId === "str" || this.abilityId === "dex" || this.abilityId === "con")
-      return ["advReminderDisadvantagePhysicalRolls"];
     return [];
   }
 }
@@ -413,13 +411,6 @@ export class AbilitySaveReminder extends AbilityBaseReminder {
       "disadvantage.save.all",
       `disadvantage.save.${this.abilityId}`,
     ]);
-  }
-
-  /** @override */
-  get advantageConditions() {
-    const conditions = [];
-    if (this.abilityId === "dex") conditions.push("advReminderAdvantageDexSave");
-    return conditions;
   }
 
   get rollModes() {

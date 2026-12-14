@@ -264,8 +264,15 @@ const SourceMixin = (superclass) =>
 export class AttackSource extends SourceMixin(AttackReminder) {}
 
 export class AbilitySaveSource extends SourceMixin(AbilitySaveReminder) {
+  get advantageConditions() {
+    const conditions = [];
+    if (this.abilityId === "dex") conditions.push("dexteritySaveAdvantage");
+    return super.advantageConditions.concat(conditions);
+  }
+
   get disadvantageConditions() {
     const conditions = ["abilitySaveDisadvantage"];
+    if (CONFIG.DND5E.abilities[this.abilityId]?.type === "physical") conditions.push("physicalSaveDisadvantage");
     if (this.abilityId === "dex") conditions.push("dexteritySaveDisadvantage");
     return super.disadvantageConditions.concat(conditions);
   }
@@ -275,7 +282,9 @@ export class ConcentrationSource extends SourceMixin(ConcentrationReminder) {}
 
 export class AbilityCheckSource extends SourceMixin(AbilityCheckReminder) {
   get disadvantageConditions() {
-    return super.disadvantageConditions.concat("abilityCheckDisadvantage");
+    const conditions = ["abilityCheckDisadvantage"];
+    if (CONFIG.DND5E.abilities[this.abilityId]?.type === "physical") conditions.push("physicalCheckDisadvantage");
+    return super.disadvantageConditions.concat(conditions);
   }
 }
 

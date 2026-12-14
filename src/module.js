@@ -61,9 +61,6 @@ Hooks.once("setup", () => {
 function updateConditionEffects() {
   const ce = CONFIG.DND5E.conditionEffects;
   ce.advReminderAdvantageAttack = new Set(["hiding", "invisible"]);
-  ce.advReminderAdvantageDexSave = new Set(["dodging"]); 
-  ce.advReminderDisadvantageAttack = new Set(["blinded", "frightened", "poisoned", "prone", "restrained"]);
-  ce.advReminderDisadvantagePhysicalRolls = new Set(["heavilyEncumbered"]);
   ce.advReminderFailDexSave = new Set(["paralyzed", "petrified", "stunned", "unconscious"]);
   ce.advReminderFailStrSave = new Set(["paralyzed", "petrified", "stunned", "unconscious"]);
   ce.advReminderGrantAdvantageAttack = new Set(["blinded", "paralyzed", "petrified", "restrained", "stunned", "unconscious"]);
@@ -73,9 +70,10 @@ function updateConditionEffects() {
   ce.advReminderGrantAdjacentAttack = new Set(["prone"]);
   // the system doesn't add Frightened, probably because it requires light of sight, but I did, so add it back
   ce.abilityCheckDisadvantage.add("frightened");
+  // add more conditions to attackDisadvantage than the system does
+  ce.attackDisadvantage.add("blinded").add("frightened").add("prone").add("restrained");
 
-  if (game.settings.get("dnd5e", "rulesVersion") === "legacy")
-    ce.advReminderDisadvantageAttack.add("exhaustion-3");
+  if (game.settings.get("dnd5e", "rulesVersion") === "legacy") ce.attackDisadvantage.add("exhaustion-3");
 }
 
 Hooks.once("ready", () => {
