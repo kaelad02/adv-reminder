@@ -16,7 +16,7 @@ Hooks.once("init", () => {
   // initialize the roller hooks helper class
   let rollerHooks;
   if (game.modules.get("midi-qol")?.active) rollerHooks = new MidiRollerHooks();
-  else if (game.modules.get("ready-set-roll-5e")?.active) rollerHooks = new ReadySetRollHooks();
+  else if (game.modules.get("rsreforged")?.active) rollerHooks = new ReadySetRollHooks();
   else rollerHooks = new CoreRollerHooks();
   rollerHooks.init();
 
