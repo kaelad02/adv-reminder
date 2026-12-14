@@ -68,7 +68,7 @@ If the player holds down one of the Ctrl/Alt/Shift/Meta keys to fast-forward the
 - This module will not process the advantage/disadvantage/critical flags if Midi QOL is active, since it will process them already
 - Does not show messages if Midi QOL is configured to fast forward rolls since there is no dialog to show them 
 
-[Ready Set Roll for D&D5e](https://foundryvtt.com/packages/ready-set-roll-5e) This module works with Ready Set Roll with the following notes:
+[RSReforged](https://foundryvtt.com/packages/rsreforged) This module works with RSReforged with the following notes:
 
-- This module will apply advantage/disadvantage on checks even if RSR is configured for quick rolls. This is skipped if you hold down one of the roll modifier keys to manually apply advantage/disadvantage (similar to core behavior). 
-- Does not show messages if RSR is configured for quick rolls since there is no dialog to show them
+- This module will apply advantage/disadvantage on checks even if RSReforged is configured for quick rolls. This is skipped if you hold down one of the roll modifier keys to manually apply advantage/disadvantage (similar to core behavior). 
+- Does not show messages if RSReforged is configured for quick rolls since there is no dialog to show them
