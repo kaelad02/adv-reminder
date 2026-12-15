@@ -80,7 +80,7 @@ export default class CoreRollerHooks {
     const rules = { category: "attack", actor: activity.actor, item: activity.item, rollData };
 
     if (messages) {
-      new AttackMessage(activity.actor, target, activity).addMessage(dialog);
+      new AttackMessage(activity.actor, rules, target, activity).addMessage(dialog);
       if (showSources) new AttackSource(activity.actor, rules, target, activity, distanceFn).updateOptions(dialog);
     }
     if (reminder) new AttackReminder(activity.actor, rules, target, activity, distanceFn).updateOptions(config.rolls[0].options);
@@ -107,7 +107,7 @@ export default class CoreRollerHooks {
     const rules = { category: "save", actor, rollData };
 
     if (messages) {
-      new AbilitySaveMessage(actor, abilityId).addMessage(dialog);
+      new AbilitySaveMessage(actor, rules, abilityId).addMessage(dialog);
       if (showSources) new AbilitySaveSource(actor, rules, abilityId, activity).updateOptions(dialog);
     }
     if (reminder) new AbilitySaveReminder(actor, rules, abilityId, activity).updateOptions(config.rolls[0].options);
@@ -132,7 +132,7 @@ export default class CoreRollerHooks {
     const rules = { category: "save", actor, rollData };
 
     if (messages) {
-      new ConcentrationMessage(actor, abilityId).addMessage(dialog);
+      new ConcentrationMessage(actor, rules, abilityId).addMessage(dialog);
       if (showSources) new ConcentrationSource(actor, rules, abilityId).updateOptions(dialog);
     }
     if (reminder) new ConcentrationReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
@@ -154,7 +154,7 @@ export default class CoreRollerHooks {
     const rules = { category: "check", actor, rollData };
 
     if (messages) {
-      new AbilityCheckMessage(actor, abilityId).addMessage(dialog);
+      new AbilityCheckMessage(actor, rules, abilityId).addMessage(dialog);
       if (showSources) new AbilityCheckSource(actor, rules, abilityId).updateOptions(dialog);
     }
     if (reminder) new AbilityCheckReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
@@ -186,7 +186,7 @@ export default class CoreRollerHooks {
     const rules = { category: "check", actor, rollData };
 
     if (messages) {
-      new SkillMessage(actor, ability, skillId).addMessage(dialog);
+      new SkillMessage(actor, rules, ability, skillId).addMessage(dialog);
       if (showSources) new SkillSource(actor, rules, ability, skillId, doubleProf, pace).updateOptions(dialog);
     }
     if (reminder) new SkillReminder(actor, rules, ability, skillId, doubleProf, pace).updateOptions(config.rolls[0].options);
@@ -217,7 +217,7 @@ export default class CoreRollerHooks {
     const rules = { category: "check", actor, rollData };
 
     if (messages) {
-      new ToolMessage(actor, ability, toolId).addMessage(dialog);
+      new ToolMessage(actor, rules, ability, toolId).addMessage(dialog);
       if (showSources) new ToolSource(actor, rules, ability, toolId, doubleProf).updateOptions(dialog);
     }
     if (reminder) new ToolReminder(actor, rules, ability, toolId, doubleProf).updateOptions(config.rolls[0].options);
@@ -239,7 +239,7 @@ export default class CoreRollerHooks {
     const rules = { category: "check", actor, rollData };
 
     if (messages) {
-      new InitiativeMessage(actor, abilityId).addMessage(dialog);
+      new InitiativeMessage(actor, rules, abilityId).addMessage(dialog);
       if (showSources) new InitiativeSource(actor, rules, abilityId).updateOptions(dialog);
     }
     if (reminder) new InitiativeReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
@@ -260,7 +260,7 @@ export default class CoreRollerHooks {
     const rules = { category: "save", actor, rollData };
 
     if (messages) {
-      new DeathSaveMessage(actor).addMessage(dialog);
+      new DeathSaveMessage(actor, rules).addMessage(dialog);
       if (showSources) new DeathSaveSource(actor, rules).updateOptions(dialog);
     }
     if (reminder) new DeathSaveReminder(actor, rules).updateOptions(config.rolls[0].options);
@@ -278,7 +278,7 @@ export default class CoreRollerHooks {
     if (!activity) return;
 
     if (messages) {
-      new DamageMessage(activity.actor, target, activity).addMessage(dialog);
+      new DamageMessage(activity.actor, rules, target, activity).addMessage(dialog);
       if (showSources) new CriticalSource(activity.actor, target, activity, distanceFn, config.event).updateOptions(dialog);
     }
     if (reminder) new CriticalReminder(activity.actor, target, activity, distanceFn).updateOptions(config);

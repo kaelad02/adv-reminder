@@ -1,9 +1,11 @@
 import { debug, getApplicableChanges } from "./util.js";
 
 class BaseMessage {
-  constructor(actor, targetActor) {
+  constructor(actor, rules, targetActor) {
     /** @type {Actor5e} */
     this.actor = actor;
+    /** @type {object} */
+    this.rules = rules;
     /** @type {Actor5e} */
     this.targetActor = targetActor;
   }
@@ -28,6 +30,13 @@ class BaseMessage {
       .map((change) => change.value);
     messages.push(...actorMessages);
 
+    // get message rules
+    const rule = `${this.rules.category}:advreminder.message`;
+    dnd5e.documents.AppliedRules.collect(rule, this.rules.actor, this.rules.item)
+      .filterWith(this.rules.rollData)
+      .values(String)
+      .forEach(m => messages.push(m));
+
     // get messages from the target and merge
     const targetKeys = this.targetKeys;
     if (targetKeys && this.targetActor) {
@@ -44,8 +53,8 @@ class BaseMessage {
 }
 
 export class AttackMessage extends BaseMessage {
-  constructor(actor, targetActor, activity) {
-    super(actor, targetActor);
+  constructor(actor, rules, targetActor, activity) {
+    super(actor, rules, targetActor);
 
     /** @type {string} */
     this.actionType = activity.actionType;
@@ -73,8 +82,8 @@ export class AttackMessage extends BaseMessage {
 }
 
 class AbilityBaseMessage extends BaseMessage {
-  constructor(actor, abilityId) {
-    super(actor);
+  constructor(actor, rules, abilityId) {
+    super(actor, rules);
 
     /** @type {string} */
     this.abilityId = abilityId;
@@ -114,8 +123,8 @@ export class ConcentrationMessage extends AbilitySaveMessage {
 }
 
 export class SkillMessage extends AbilityCheckMessage {
-  constructor(actor, abilityId, skillId) {
-    super(actor, abilityId);
+  constructor(actor, rules, abilityId, skillId) {
+    super(actor, rules, abilityId);
 
     /** @type {string} */
     this.skillId = skillId;
@@ -131,8 +140,8 @@ export class SkillMessage extends AbilityCheckMessage {
 }
 
 export class ToolMessage extends AbilityCheckMessage {
-  constructor(actor, abilityId, toolId) {
-    super(actor, abilityId);
+  constructor(actor, rules, abilityId, toolId) {
+    super(actor, rules, abilityId);
 
     /** @type {string} */
     this.toolId = toolId;
@@ -154,8 +163,8 @@ export class InitiativeMessage extends AbilityBaseMessage {
 }
 
 export class DeathSaveMessage extends AbilityBaseMessage {
-  constructor(actor) {
-    super(actor, null);
+  constructor(actor, rules) {
+    super(actor, rules, null);
   }
 
   /** @override */
@@ -168,8 +177,8 @@ export class DeathSaveMessage extends AbilityBaseMessage {
 }
 
 export class DamageMessage extends BaseMessage {
-  constructor(actor, targetActor, activity) {
-    super(actor, targetActor);
+  constructor(actor, rules, targetActor, activity) {
+    super(actor, rules, targetActor);
 
     /** @type {string} */
     this.actionType = activity.actionType;
