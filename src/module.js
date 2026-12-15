@@ -29,8 +29,7 @@ Hooks.once("init", () => {
   // add Message Rule as a custom AE change type
   const keyOptions = CONFIG.ActiveEffect.changeTypes["dnd5e.bonus"].keyOptions;
   CONFIG.ActiveEffect.changeTypes["advreminder.message"] = {
-    // TODO externalize in en.json
-    label: "Message",
+    label: "adv-reminder.Message",
     defaultPriority: 100,
     handler: dnd5e.documents.ActiveEffect5e._applyChangeRule,
     group: "DND5E.EFFECT.Change.Group.Rules",
