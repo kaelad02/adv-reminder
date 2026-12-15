@@ -102,6 +102,12 @@ export default function commonTestInit() {
         disadvantages: { count: 0, suppressed: false }
       };
     }
+
+    values() {
+      return this;
+    }
+
+    forEach() {}
   }
 
   dnd5e.dataModels.fields.AdvantageModeField.getCounts = function (model, keyPath) {
