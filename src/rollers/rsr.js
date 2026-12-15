@@ -256,6 +256,9 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     // damage/healing enricher doesn't have an activity, skip
     if (!activity) return;
 
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: message.data.type, actor: activity.actor, item: activity.item, rollData };
+
     if (this._doMessages(config, dialog)) {
       new DamageMessage(activity.actor, rules, target, activity).addMessage(dialog);
       if (showSources) new CriticalSource(activity.actor, target, activity, distanceFn, config.event).updateOptions(dialog);
