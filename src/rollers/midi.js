@@ -103,9 +103,12 @@ export default class MidiRollerHooks extends CoreRollerHooks {
       return MidiQOL.computeDistance(firstTarget, workflow.token);
     }
     const activity = config.subject;
+    // copied from AttackActivity#rollAttack
+    const rollData = activity.item.getRollData({ roll: { ability: activity.ability, attackMode: config.attackMode } });
+    const rules = { category: "attack", actor: activity.actor, item: activity.item, rollData };
 
     new AttackMessage(activity.actor, target, activity).addMessage(dialog);
-    if (showSources) new MidiAttackSource(activity.actor, target, activity, distanceFn).updateOptions(dialog);
+    if (showSources) new MidiAttackSource(activity.actor, rules, target, activity, distanceFn).updateOptions(dialog);
   }
 
   preRollSavingThrowV2(config, dialog, message) {
@@ -119,8 +122,12 @@ export default class MidiRollerHooks extends CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = config.ability;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "save", actor, rollData };
+
     new AbilitySaveMessage(actor, abilityId).addMessage(dialog);
-    if (showSources) new MidiAbilitySaveSource(actor, abilityId).updateOptions(dialog);
+    if (showSources) new MidiAbilitySaveSource(actor, rules, abilityId).updateOptions(dialog);
   }
 
   preRollConcentrationV2(config, dialog, message) {
@@ -134,8 +141,12 @@ export default class MidiRollerHooks extends CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = config.ability;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "save", actor, rollData };
+
     new ConcentrationMessage(actor, abilityId).addMessage(dialog);
-    if (showSources) new MidiConcentrationSource(actor, abilityId).updateOptions(dialog);
+    if (showSources) new MidiConcentrationSource(actor, rules, abilityId).updateOptions(dialog);
   }
 
   preRollAbilityCheckV2(config, dialog, message) {
@@ -149,8 +160,12 @@ export default class MidiRollerHooks extends CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = config.ability;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "check", actor, rollData };
+
     new AbilityCheckMessage(actor, abilityId).addMessage(dialog);
-    if (showSources) new MidiAbilityCheckSource(actor, abilityId).updateOptions(dialog);
+    if (showSources) new MidiAbilityCheckSource(actor, rules, abilityId).updateOptions(dialog);
   }
 
   preRollSkillV2(config, dialog, message) {
@@ -167,8 +182,19 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const skillId = config.skill;
     const doubleProf = this.isDoubleProf(config);
     const pace = dnd5e.dataModels.actor.TravelField.getTravelPaceMode(config.pace, config.skill);
+    // copied from Actor5e#rollSkillTool
+    const rollData = actor.getRollData({ roll: true });
+    rollData.roll = {
+      ability,
+      proficient: dnd5e.dataModels.actor.CommonTemplate
+        .calculateSkillToolProficiency(actor, ability, config).multiplier >= 1,
+      skill: skillId,
+      type: "skill",
+    };
+    const rules = { category: "check", actor, rollData };
+
     new SkillMessage(actor, ability, skillId).addMessage(dialog);
-    if (showSources) new MidiSkillSource(actor, ability, skillId, doubleProf, pace).updateOptions(dialog);
+    if (showSources) new MidiSkillSource(actor, rules, ability, skillId, doubleProf, pace).updateOptions(dialog);
   }
 
   preRollToolV2(config, dialog, message) {
@@ -184,8 +210,19 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const ability = config.ability;
     const toolId = config.tool;
     const doubleProf = this.isDoubleProf(config);
+    // copied from Actor5e#rollSkillTool
+    const rollData = actor.getRollData({ roll: true });
+    rollData.roll = {
+      ability,
+      proficient: dnd5e.dataModels.actor.CommonTemplate
+        .calculateSkillToolProficiency(actor, ability, config).multiplier >= 1,
+      tool: toolId,
+      type: "tool",
+    };
+    const rules = { category: "check", actor, rollData };
+
     new ToolMessage(actor, ability, toolId).addMessage(dialog);
-    if (showSources) new ToolSource(actor, ability, toolId, doubleProf).updateOptions(dialog);
+    if (showSources) new ToolSource(actor, rules, ability, toolId, doubleProf).updateOptions(dialog);
   }
 
   preRollInitiativeDialogV2(config, dialog, message) {
@@ -199,8 +236,12 @@ export default class MidiRollerHooks extends CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = actor.system.attributes?.init?.ability || CONFIG.DND5E.defaultAbilities.initiative;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "check", actor, rollData };
+
     new InitiativeMessage(actor, abilityId).addMessage(dialog);
-    if (showSources) new MidiInitiativeSource(actor, abilityId).updateOptions(dialog);
+    if (showSources) new MidiInitiativeSource(actor, rules, abilityId).updateOptions(dialog);
   }
 
   preRollDeathSaveV2(config, dialog, message) {
@@ -213,8 +254,12 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     if (this.isFastForwarding(config, dialog)) return;
 
     const actor = config.subject;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "save", actor, rollData };
+
     new DeathSaveMessage(actor).addMessage(dialog);
-    if (showSources) new MidiDeathSaveSource(actor).updateOptions(dialog);
+    if (showSources) new MidiDeathSaveSource(actor, rules).updateOptions(dialog);
   }
 
   preRollDamageV2(config, dialog, message) {
