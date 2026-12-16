@@ -259,16 +259,18 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const rollData = config.rolls?.[0]?.data;
     const rules = { category: message.data.type, actor: activity.actor, item: activity.item, rollData };
 
-    if (this._doMessages(config, dialog)) {
-      new DamageMessage(activity.actor, rules, target, activity).addMessage(dialog);
-      if (showSources) new CriticalSource(activity.actor, target, activity, distanceFn, config.event).updateOptions(dialog);
-    }
     if (this._doReminder(config, dialog, message)) {
       new CriticalReminder(activity.actor, target, activity, distanceFn).updateOptions(config);
+      // update rules roll data
+      rollData.roll.isCritical = config.isCritical;
       // for RSR, copy to rolls too
       for (const roll of config.rolls) {
         roll.options.isCritical = config.isCritical;
       }
+    }
+    if (this._doMessages(config, dialog)) {
+      new DamageMessage(activity.actor, rules, target, activity).addMessage(dialog);
+      if (showSources) new CriticalSource(activity.actor, target, activity, distanceFn, config.event).updateOptions(dialog);
     }
   }
 

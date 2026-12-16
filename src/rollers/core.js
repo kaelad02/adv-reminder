@@ -280,11 +280,15 @@ export default class CoreRollerHooks {
     const rollData = config.rolls?.[0]?.data;
     const rules = { category: message.data.type, actor: activity.actor, item: activity.item, rollData };
 
+    if (reminder) {
+      new CriticalReminder(activity.actor, target, activity, distanceFn).updateOptions(config);
+      // update rules roll data
+      rollData.roll.isCritical = config.isCritical;
+    }
     if (messages) {
       new DamageMessage(activity.actor, rules, target, activity).addMessage(dialog);
       if (showSources) new CriticalSource(activity.actor, target, activity, distanceFn, config.event).updateOptions(dialog);
     }
-    if (reminder) new CriticalReminder(activity.actor, target, activity, distanceFn).updateOptions(config);
   }
 
   /**
