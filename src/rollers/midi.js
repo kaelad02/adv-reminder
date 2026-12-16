@@ -98,7 +98,8 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const distanceFn = () => {
       const workflow = config.workflow;
       if (!workflow) return Infinity;
-      const firstTarget = workflow.hitTargets.values().next().value;
+      const targets = workflow.hitTargets.size ? workflow.hitTargets : workflow.targets;
+      const firstTarget = targets.values().next().value;
       return MidiQOL.computeDistance(firstTarget, workflow.token);
     }
     const activity = config.subject;
@@ -225,7 +226,8 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const distanceFn = () => {
       const workflow = config.workflow;
       if (!workflow) return Infinity;
-      const firstTarget = workflow.hitTargets.values().next().value;
+      const targets = workflow.hitTargets.size ? workflow.hitTargets : workflow.targets;
+      const firstTarget = targets.values().next().value;
       return MidiQOL.computeDistance(firstTarget, workflow.token);
     }
     const activity = config.subject;
