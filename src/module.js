@@ -93,6 +93,43 @@ Hooks.once("ready", () => {
 });
 
 /**
+ * Log deprecation warning for message keys since they're being replaced by the new Message Rule type.
+ * TODO remove after deprecation period, version 7.0
+ */
+Hooks.on("applyActiveEffect", (actor, change) => {
+  if (!change.key) {}
+  else if (change.key.startsWith("flags.adv-reminder.message.")) {
+    let details;
+    if (change.key.startsWith("flags.adv-reminder.message.attack."))
+      details = `${change.key} can be replaced with key: \`attack\`, type: \`Message\`, and an appropriate condition`;
+    else if (change.key.startsWith("flags.adv-reminder.message.ability.check.") ||
+      change.key.startsWith("flags.adv-reminder.message.skill.") ||
+      change.key.startsWith("flags.adv-reminder.message.tool.") || change.key === "flags.adv-reminder.message.initiative")
+      details = `${change.key} can be replaced with key: \`check\`, type: \`Message\`, and an appropriate condition`;
+    else if (change.key.startsWith("flags.adv-reminder.message.ability.save.") ||
+      change.key === "flags.adv-reminder.message.ability.concentration" ||
+      change.key === "flags.adv-reminder.message.deathSave")
+      details = `${change.key} can be replaced with key: \`save\`, type: \`Message\`, and an appropriate condition`;
+    else if (change.key.startsWith("flags.adv-reminder.message.damage."))
+      details = `${change.key} can be replaced with key: \`damage\`, type: \`Message\`, and an appropriate condition`;
+
+    foundry.utils.logCompatibilityWarning(
+      "Advantage Reminder Message flags are being deprecated in favor of the new Message Rule type",
+      { details, since: "AdvReminder 6.0.0", until: "AdvReminder 7.0.0" }
+    );
+  } else if (change.key.startsWith("flags.adv-reminder.grants.message.")) {
+    foundry.utils.logCompatibilityWarning(
+      "Advantage Reminder Message flags are being deprecated in favor of the new Message Rule type",
+      {
+        details: `There is no replacement for ${change.key} since Active Effect Rules do not apply from the target`,
+        since: "AdvReminder 6.0.0",
+        until: "AdvReminder 7.0.0"
+      }
+    );
+  }
+});
+
+/**
  * Process the d20 roll sources of advantage/normal/disadvantage
  */
 Hooks.on("renderD20RollConfigurationDialog", (dialog, html) => {
