@@ -6,12 +6,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node ./utils/packs.mjs package pack",
-    "unpack": "node ./utils/packs.mjs package unpack",
+    "build": "node ./utils/buildPacks.mjs",
+    "unpack": "node ./utils/exportPacks.mjs",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "devDependencies": {
-    "@foundryvtt/foundryvtt-cli": "^1.0.3",
+    "@foundryvtt/foundryvtt-cli": "^3.0.4",
     "fancy-log": "^2.0.0",
     "jest": "^27.4.7",
     "yargs": "^17.7.2"
