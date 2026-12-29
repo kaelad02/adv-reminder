@@ -1,9 +1,8 @@
 import CoreRollerHooks from "./rollers/core.js";
 import MidiRollerHooks from "./rollers/midi.js";
 import ReadySetRollHooks from "./rollers/rsr.js";
-import SamplePackBuilder from "./sample-pack.js";
 import { applySettings, ButtonStyle, initSettings } from "./settings.js";
-import {debug, debugEnabled, getMidiValue, log} from "./util.js";
+import {debug, getMidiValue, log} from "./util.js";
 import DaeIntegration from "./dae-integration.js";
 
 const TextEditor = foundry.applications.ux.TextEditor.implementation;
@@ -86,11 +85,6 @@ function updateConditionEffects() {
 
   if (game.settings.get("dnd5e", "rulesVersion") === "legacy") ce.attackDisadvantage.add("exhaustion-3");
 }
-
-Hooks.once("ready", () => {
-  // expose SamplePackBuilder
-  if (debugEnabled) window.samplePack = new SamplePackBuilder();
-});
 
 /**
  * Log deprecation warning for message keys since they're being replaced by the new Message Rule type.
