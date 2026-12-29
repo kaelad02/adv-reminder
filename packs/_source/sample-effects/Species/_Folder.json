@@ -1,0 +1,23 @@
+{
+  "type": "ActiveEffect",
+  "folder": null,
+  "name": "Species",
+  "color": null,
+  "sorting": "a",
+  "_id": "8dj5emLNDLC0n8U8",
+  "description": "",
+  "sort": 0,
+  "flags": {},
+  "_stats": {
+    "coreVersion": "14.367",
+    "systemId": "dnd5e",
+    "systemVersion": "6.0.0",
+    "createdTime": 1798494414050,
+    "modifiedTime": 1798494414050,
+    "lastModifiedBy": "X17RBkkyP8299YmK",
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null
+  },
+  "_key": "!folders!8dj5emLNDLC0n8U8"
+}
