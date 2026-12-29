@@ -107,7 +107,7 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const rollData = activity.item.getRollData({ roll: { ability: activity.ability, attackMode: config.attackMode } });
     const rules = { category: "attack", actor: activity.actor, item: activity.item, rollData };
 
-    new AttackMessage(activity.actor, target, activity).addMessage(dialog);
+    new AttackMessage(activity.actor, rules, target, activity).addMessage(dialog);
     if (showSources) new MidiAttackSource(activity.actor, rules, target, activity, distanceFn).updateOptions(dialog);
   }
 
@@ -126,7 +126,7 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const rollData = config.rolls?.[0]?.data;
     const rules = { category: "save", actor, rollData };
 
-    new AbilitySaveMessage(actor, abilityId).addMessage(dialog);
+    new AbilitySaveMessage(actor, rules, abilityId).addMessage(dialog);
     if (showSources) new MidiAbilitySaveSource(actor, rules, abilityId).updateOptions(dialog);
   }
 
@@ -145,7 +145,7 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const rollData = config.rolls?.[0]?.data;
     const rules = { category: "save", actor, rollData };
 
-    new ConcentrationMessage(actor, abilityId).addMessage(dialog);
+    new ConcentrationMessage(actor, rules, abilityId).addMessage(dialog);
     if (showSources) new MidiConcentrationSource(actor, rules, abilityId).updateOptions(dialog);
   }
 
@@ -164,7 +164,7 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const rollData = config.rolls?.[0]?.data;
     const rules = { category: "check", actor, rollData };
 
-    new AbilityCheckMessage(actor, abilityId).addMessage(dialog);
+    new AbilityCheckMessage(actor, rules, abilityId).addMessage(dialog);
     if (showSources) new MidiAbilityCheckSource(actor, rules, abilityId).updateOptions(dialog);
   }
 
@@ -193,7 +193,7 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     };
     const rules = { category: "check", actor, rollData };
 
-    new SkillMessage(actor, ability, skillId).addMessage(dialog);
+    new SkillMessage(actor, rules, ability, skillId).addMessage(dialog);
     if (showSources) new MidiSkillSource(actor, rules, ability, skillId, doubleProf, pace).updateOptions(dialog);
   }
 
@@ -221,7 +221,7 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     };
     const rules = { category: "check", actor, rollData };
 
-    new ToolMessage(actor, ability, toolId).addMessage(dialog);
+    new ToolMessage(actor, rules, ability, toolId).addMessage(dialog);
     if (showSources) new ToolSource(actor, rules, ability, toolId, doubleProf).updateOptions(dialog);
   }
 
@@ -240,7 +240,7 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const rollData = config.rolls?.[0]?.data;
     const rules = { category: "check", actor, rollData };
 
-    new InitiativeMessage(actor, abilityId).addMessage(dialog);
+    new InitiativeMessage(actor, rules, abilityId).addMessage(dialog);
     if (showSources) new MidiInitiativeSource(actor, rules, abilityId).updateOptions(dialog);
   }
 
@@ -258,7 +258,7 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     const rollData = config.rolls?.[0]?.data;
     const rules = { category: "save", actor, rollData };
 
-    new DeathSaveMessage(actor).addMessage(dialog);
+    new DeathSaveMessage(actor, rules).addMessage(dialog);
     if (showSources) new MidiDeathSaveSource(actor, rules).updateOptions(dialog);
   }
 
@@ -280,7 +280,10 @@ export default class MidiRollerHooks extends CoreRollerHooks {
     // damage/healing enricher doesn't have an activity, skip
     if (!activity) return;
 
-    new DamageMessage(activity.actor, target, activity).addMessage(dialog);
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: message.data.type, actor: activity.actor, item: activity.item, rollData };
+
+    new DamageMessage(activity.actor, rules, target, activity).addMessage(dialog);
     if (showSources) {
       const source = new MidiCriticalSource(activity.actor, target, activity, distanceFn);
       // use Midi's workflow to check for a critical hit, not the standard check w/ the event

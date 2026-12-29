@@ -1,0 +1,61 @@
+{
+  "folder": "H7iwhodxCr5tJYbb",
+  "name": "Hex damage",
+  "type": "base",
+  "_id": "ejy1HO5ryLjwK7Pi",
+  "img": "icons/magic/symbols/star-yellow.webp",
+  "system": {
+    "changes": [
+      {
+        "key": "damage",
+        "type": "advreminder.message",
+        "value": "Hex: [[/r 1d6[necrotic]]] damage to the hexed creature",
+        "phase": "initial",
+        "_id": "eyH65pLJ1H5JmL7N",
+        "conditions": "{}",
+        "replacement": "",
+        "priority": null
+      }
+    ],
+    "origin": {
+      "actor": null,
+      "behavior": null,
+      "effect": null,
+      "item": null,
+      "message": null
+    },
+    "conditions": "{}",
+    "magical": false,
+    "rider": {
+      "statuses": []
+    }
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>Reminder for the bonus damage from the Hex spell. Place this on the spellcaster, not the target.</p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "sort": 0,
+  "flags": {},
+  "_stats": {
+    "coreVersion": "14.367",
+    "systemId": "dnd5e",
+    "systemVersion": "6.0.0",
+    "createdTime": 1798496514674,
+    "modifiedTime": 1798496578324,
+    "lastModifiedBy": "X17RBkkyP8299YmK",
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null
+  },
+  "_key": "!effects!ejy1HO5ryLjwK7Pi"
+}

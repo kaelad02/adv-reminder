@@ -61,7 +61,7 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const rules = { category: "attack", actor: activity.actor, item: activity.item, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new AttackMessage(activity.actor, target, activity).addMessage(dialog);
+      new AttackMessage(activity.actor, rules, target, activity).addMessage(dialog);
       if (showSources) new AttackSource(activity.actor, rules, target, activity, distanceFn).updateOptions(dialog);
     }
 
@@ -86,7 +86,7 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const rules = { category: "save", actor, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new AbilitySaveMessage(actor, abilityId).addMessage(dialog);
+      new AbilitySaveMessage(actor, rules, abilityId).addMessage(dialog);
       if (showSources) new AbilitySaveSource(actor, rules, abilityId).updateOptions(dialog);
     }
 
@@ -111,7 +111,7 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const rules = { category: "save", actor, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new ConcentrationMessage(actor, abilityId).addMessage(dialog);
+      new ConcentrationMessage(actor, rules, abilityId).addMessage(dialog);
       if (showSources) new ConcentrationSource(actor, rules, abilityId).updateOptions(dialog);
     }
     if (this._doReminder(config, dialog, message))
@@ -132,7 +132,7 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const rules = { category: "check", actor, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new AbilityCheckMessage(actor, abilityId).addMessage(dialog);
+      new AbilityCheckMessage(actor, rules, abilityId).addMessage(dialog);
       if (showSources) new AbilityCheckSource(actor, rules, abilityId).updateOptions(dialog);
     }
 
@@ -164,7 +164,7 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const rules = { category: "check", actor, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new SkillMessage(actor, ability, skillId).addMessage(dialog);
+      new SkillMessage(actor, rules, ability, skillId).addMessage(dialog);
       if (showSources) new SkillSource(actor, rules, ability, skillId, doubleProf, pace).updateOptions(dialog);
     }
 
@@ -195,7 +195,7 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const rules = { category: "check", actor, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new ToolMessage(actor, ability, toolId).addMessage(dialog);
+      new ToolMessage(actor, rules, ability, toolId).addMessage(dialog);
       if (showSources) new ToolSource(actor, rules, ability, toolId, doubleProf).updateOptions(dialog);
     }
 
@@ -217,7 +217,7 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const rules = { category: "check", actor, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new InitiativeMessage(actor, abilityId).addMessage(dialog);
+      new InitiativeMessage(actor, rules, abilityId).addMessage(dialog);
       if (showSources) new InitiativeSource(actor, rules, abilityId).updateOptions(dialog);
     }
 
@@ -238,7 +238,7 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const rules = { category: "save", actor, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new DeathSaveMessage(actor).addMessage(dialog);
+      new DeathSaveMessage(actor, rules).addMessage(dialog);
       if (showSources) new DeathSaveSource(actor, rules).updateOptions(dialog);
     }
 
@@ -256,16 +256,21 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     // damage/healing enricher doesn't have an activity, skip
     if (!activity) return;
 
-    if (this._doMessages(config, dialog)) {
-      new DamageMessage(activity.actor, target, activity).addMessage(dialog);
-      if (showSources) new CriticalSource(activity.actor, target, activity, distanceFn, config.event).updateOptions(dialog);
-    }
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: message.data.type, actor: activity.actor, item: activity.item, rollData };
+
     if (this._doReminder(config, dialog, message)) {
       new CriticalReminder(activity.actor, target, activity, distanceFn).updateOptions(config);
+      // update rules roll data
+      rollData.roll.isCritical = config.isCritical;
       // for RSR, copy to rolls too
       for (const roll of config.rolls) {
         roll.options.isCritical = config.isCritical;
       }
+    }
+    if (this._doMessages(config, dialog)) {
+      new DamageMessage(activity.actor, rules, target, activity).addMessage(dialog);
+      if (showSources) new CriticalSource(activity.actor, target, activity, distanceFn, config.event).updateOptions(dialog);
     }
   }
 

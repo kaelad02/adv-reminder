@@ -23,11 +23,11 @@
   "styles": ["css/adv-reminder.css"],
   "packs": [
     {
-      "name": "sample-items",
-      "label": "AR Message Sample Items",
+      "name": "sample-effects",
+      "label": "AR Message Sample Effects",
       "system": "dnd5e",
-      "path": "packs/sample-items",
-      "type": "Item"
+      "path": "packs/sample-effects",
+      "type": "ActiveEffect"
     }
   ],
   "languages": [

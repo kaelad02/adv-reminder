@@ -1,0 +1,61 @@
+{
+  "folder": "H7iwhodxCr5tJYbb",
+  "name": "Hunter's Mark damage",
+  "type": "base",
+  "_id": "FqRt3tZkKv77hldJ",
+  "img": "icons/skills/targeting/crosshair-scope-sniper-green.webp",
+  "system": {
+    "changes": [
+      {
+        "key": "damage",
+        "type": "advreminder.message",
+        "value": "Hunter's Mark: [[/r 1d6[force]]] damage to the marked creature",
+        "phase": "initial",
+        "_id": "sFsLie8rqFP2yrJv",
+        "conditions": "{}",
+        "replacement": "",
+        "priority": null
+      }
+    ],
+    "origin": {
+      "actor": null,
+      "behavior": null,
+      "effect": null,
+      "item": null,
+      "message": null
+    },
+    "conditions": "{}",
+    "magical": false,
+    "rider": {
+      "statuses": []
+    }
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>Reminder for the bonus damage from the Hunter's Mark spell. Place this on the spellcaster, not the target.</p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "sort": 0,
+  "flags": {},
+  "_stats": {
+    "coreVersion": "14.367",
+    "systemId": "dnd5e",
+    "systemVersion": "6.0.0",
+    "createdTime": 1798496260352,
+    "modifiedTime": 1798496581447,
+    "lastModifiedBy": "X17RBkkyP8299YmK",
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null
+  },
+  "_key": "!effects!FqRt3tZkKv77hldJ"
+}
