@@ -1,0 +1,61 @@
+{
+  "folder": "8dj5emLNDLC0n8U8",
+  "name": "Dwarven Resilience",
+  "type": "base",
+  "_id": "MYH98xJbSNwm5Bcf",
+  "img": "icons/consumables/potions/potion-bottle-skull-label-poison-teal.webp",
+  "system": {
+    "changes": [
+      {
+        "key": "save",
+        "type": "advreminder.message",
+        "value": "Dwarven Resilience: Advantage to avoid/end the Poisoned condition",
+        "phase": "initial",
+        "_id": "zyYPeyEe5Zas2uVg",
+        "conditions": "{\n  \"k\": \"roll.ability\",\n  \"v\": \"con\"\n}",
+        "replacement": "",
+        "priority": null
+      }
+    ],
+    "origin": {
+      "actor": null,
+      "behavior": null,
+      "effect": null,
+      "item": null,
+      "message": null
+    },
+    "conditions": "{}",
+    "magical": false,
+    "rider": {
+      "statuses": []
+    }
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>Reminder for the Dwarf's feature the user they have advantage on saving throws to avoid/end the Poisoned condition. Limited to Constitution saving throws.</p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "sort": 0,
+  "flags": {},
+  "_stats": {
+    "coreVersion": "14.367",
+    "systemId": "dnd5e",
+    "systemVersion": "6.0.0",
+    "createdTime": 1798494425629,
+    "modifiedTime": 1798495032496,
+    "lastModifiedBy": "X17RBkkyP8299YmK",
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null
+  },
+  "_key": "!effects!MYH98xJbSNwm5Bcf"
+}

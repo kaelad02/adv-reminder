@@ -1,0 +1,23 @@
+{
+  "type": "ActiveEffect",
+  "folder": null,
+  "name": "Monster Features",
+  "color": null,
+  "sorting": "a",
+  "_id": "MVREWw8RJ136Ummf",
+  "description": "",
+  "sort": 0,
+  "flags": {},
+  "_stats": {
+    "coreVersion": "14.367",
+    "systemId": "dnd5e",
+    "systemVersion": "6.0.0",
+    "createdTime": 1798497326943,
+    "modifiedTime": 1798497326943,
+    "lastModifiedBy": "X17RBkkyP8299YmK",
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null
+  },
+  "_key": "!folders!MVREWw8RJ136Ummf"
+}

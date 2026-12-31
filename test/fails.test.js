@@ -2,12 +2,6 @@ import { beforeAll, describe, expect, jest, test } from "@jest/globals";
 import { AbilitySaveFail } from "../src/fails";
 import commonTestInit from "./common.js";
 
-function mockFailChecker(failChecker) {
-  return [
-    jest.spyOn(failChecker, "toMessage").mockImplementation(() => {}),
-  ];
-}
-
 beforeAll(() => {
   commonTestInit();
 });
@@ -15,63 +9,53 @@ beforeAll(() => {
 describe("AbilitySaveFail no legit active effects", () => {
   test("saving throw with no active effects should not fail", async () => {
     const actor = createActorWithFlags();
+    const config = undefined;
+    const dialog = undefined;
 
     const failChecker = new AbilitySaveFail(actor, "dex");
-    const spies = mockFailChecker(failChecker);
+    const shouldFail = failChecker.fails(config, dialog);
 
-    expect(await failChecker.fails({})).toBe(false);
-    spies.forEach((spy) => expect(spy).not.toHaveBeenCalled());
+    expect(shouldFail).toBe(false);
   });
 });
 
 describe("AbilitySaveFail fail flags", () => {
-  test("saving throw with fail.all flag should fail", async () => {
-    const actor = createActorWithFlags("flags.midi-qol.fail.all");
+  test("saving throw with system.rolls.ability.save.fail flag should fail", async () => {
+    const actor = createActorWithFlags("system.rolls.ability.save.fail");
+    const config = { rolls: [{ options: {}, parts: ["@mod"] }] };
+    const dialog = {};
 
     const failChecker = new AbilitySaveFail(actor, "dex");
-    const spies = mockFailChecker(failChecker);
+    const shouldFail = failChecker.fails(config, dialog);
 
-    expect(await failChecker.fails({})).toBe(true);
-    spies.forEach((spy) => expect(spy).toHaveBeenCalled());
+    expect(shouldFail).toBe(true);
+    expect(dialog.configure).toBe(false);
+    expect(config.rolls[0].options.maximum).toBe(1);
+    expect(config.rolls[0].parts).toEqual([]);
   });
 
-  test("saving throw with fail.ability.all flag should fail", async () => {
-    const actor = createActorWithFlags("flags.midi-qol.fail.ability.all");
+  test("saving throw with system.abilities.dex.save.roll.fail flag should fail a Dexterity save", async () => {
+    const actor = createActorWithFlags("system.abilities.dex.save.roll.fail");
+    const config = { rolls: [{ options: {}, parts: ["@mod"] }] };
+    const dialog = {};
 
     const failChecker = new AbilitySaveFail(actor, "dex");
-    const spies = mockFailChecker(failChecker);
+    const shouldFail = failChecker.fails(config, dialog);
 
-    expect(await failChecker.fails({})).toBe(true);
-    spies.forEach((spy) => expect(spy).toHaveBeenCalled());
-  });
-
-  test("saving throw with fail.ability.save.all flag should fail", async () => {
-    const actor = createActorWithFlags("flags.midi-qol.fail.ability.save.all");
-
-    const failChecker = new AbilitySaveFail(actor, "dex");
-    const spies = mockFailChecker(failChecker);
-
-    expect(await failChecker.fails({})).toBe(true);
-    spies.forEach((spy) => expect(spy).toHaveBeenCalled());
-  });
-
-  test("saving throw with fail.ability.save.dex flag should fail a Dexterity save", async () => {
-    const actor = createActorWithFlags("flags.midi-qol.fail.ability.save.dex");
-
-    const failChecker = new AbilitySaveFail(actor, "dex");
-    const spies = mockFailChecker(failChecker);
-
-    expect(await failChecker.fails({})).toBe(true);
-    spies.forEach((spy) => expect(spy).toHaveBeenCalled());
+    expect(shouldFail).toBe(true);
+    expect(dialog.configure).toBe(false);
+    expect(config.rolls[0].options.maximum).toBe(1);
+    expect(config.rolls[0].parts).toEqual([]);
   });
 
   test("saving throw with fail.ability.save.dex flag should not fail a Constitution save", async () => {
     const actor = createActorWithFlags("flags.midi-qol.fail.ability.save.dex");
+    const config = undefined;
+    const dialog = undefined;
 
     const failChecker = new AbilitySaveFail(actor, "con");
-    const spies = mockFailChecker(failChecker);
+    const shouldFail = failChecker.fails(config, dialog);
 
-    expect(await failChecker.fails({})).toBe(false);
-    spies.forEach((spy) => expect(spy).not.toHaveBeenCalled());
+    expect(shouldFail).toBe(false);
   });
 });

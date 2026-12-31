@@ -84,26 +84,20 @@ export class AdvantageAccumulator {
     // Apply the roll mode changes
     for ( let change of changes ) {
       const delta = Number(change.value);
-      // TODO remove CONST.ACTIVE_EFFECT_MODES when v14 is minimum
-      const modeOrType = game.release.generation < 14 ? change.mode : change.type;
-      switch ( modeOrType ) {
+      switch ( change.type ) {
         case "add":
-        case CONST.ACTIVE_EFFECT_MODES.ADD:
           this._applyChangeAdd(delta, change);
           break;
         case "subtract":
           this._applyChangeSubtract(delta, change);
           break;
         case "override":
-        case CONST.ACTIVE_EFFECT_MODES.OVERRIDE:
           this._applyChangeOverride(delta, change);
           break;
         case "upgrade":
-        case CONST.ACTIVE_EFFECT_MODES.UPGRADE:
           this._applyChangeUpgrade(delta, change);
           break;
         case "downgrade":
-        case CONST.ACTIVE_EFFECT_MODES.DOWNGRADE:
           this._applyChangeDowngrade(delta, change);
           break;
       }
@@ -171,11 +165,13 @@ export class AdvantageAccumulator {
 }
 
 class BaseReminder {
-  constructor(actor) {
+  constructor(actor, rules) {
     /** @type {Actor5e} */
     this.actor = actor;
     /** @type {object} */
     this.actorFlags = this._getFlags(actor);
+    /** @type {object} */
+    this.rules = rules;
   }
 
   /**
@@ -209,7 +205,7 @@ class BaseReminder {
     debug("advConditions", advConditions, "disConditions", disConditions);
 
     // get the underlying adv/dis counts to initialize the accumulator
-    const counts = this._rollModeCounts(this.rollModes, options);
+    const counts = this._rollModeCounts(this.rollModes, this.rules);
 
     // find matching keys, status effects, and update options
     const accumulator = new this.constructor.AccumulatorClass(counts);
@@ -219,27 +215,23 @@ class BaseReminder {
     accumulator.update(options);
   }
 
-  _rollModeCounts(rollModes, options) {
-    const counts = {
-      override: null,
-      advantages: { count: 0, suppressed: false },
-      disadvantages: { count: 0, suppressed: false }
-    };
-    if (foundry.utils.isEmpty(rollModes)) {
-      // no roll modes, initialize with options instead
-      if (options.advantage) counts.advantages.count++;
-      if (options.disadvantage) counts.disadvantages.count++;
-    } else {
-      // copied from AdvantageModeField#combineFields
-      for (const kp of Object.keys(rollModes)) {
-        const c = dnd5e.dataModels.fields.AdvantageModeField.getCounts(this.actor, kp);
-        const src = foundry.utils.getProperty(this.actor._source, kp) ?? 0;
-        if (c.override !== null) counts.override = c.override;
-        if (c.advantages.suppressed) counts.advantages.suppressed = true;
-        if (c.disadvantages.suppressed) counts.disadvantages.suppressed = true;
-        counts.advantages.count += c.advantages.count + Number(src === 1);
-        counts.disadvantages.count += c.disadvantages.count + Number(src === -1);
-      }
+  _rollModeCounts(rollModes, rules) {
+    debug("_rollModeCounts: rollModes and rules", rollModes, rules);
+
+    // start counts with the AE Rules
+    const counts = dnd5e.documents.AppliedRules.collect(`${rules.category}:advantage`, rules.actor, rules.item)
+      .filterWith(rules.rollData)
+      .toAdvantageCounts();
+
+    // copied from AdvantageModeField#combineFields
+    for (const kp of Object.keys(rollModes)) {
+      const c = dnd5e.dataModels.fields.AdvantageModeField.getCounts(this.actor, kp);
+      const src = foundry.utils.getProperty(this.actor._source, kp) ?? 0;
+      if (c.override !== null) counts.override = c.override;
+      if (c.advantages.suppressed) counts.advantages.suppressed = true;
+      if (c.disadvantages.suppressed) counts.disadvantages.suppressed = true;
+      counts.advantages.count += c.advantages.count + Number(src === 1);
+      counts.disadvantages.count += c.disadvantages.count + Number(src === -1);
     }
     return counts;
   }
@@ -248,8 +240,8 @@ class BaseReminder {
 }
 
 export class AttackReminder extends BaseReminder {
-  constructor(actor, targetActor, activity, distanceFn) {
-    super(actor);
+  constructor(actor, rules, targetActor, activity, distanceFn) {
+    super(actor, rules);
 
     /** @type {Actor5e} */
     this.targetActor = targetActor;
@@ -286,10 +278,23 @@ export class AttackReminder extends BaseReminder {
   }
 
   get disadvantageConditions() {
-    const conditions = ["advReminderDisadvantageAttack"];
-    if (this.abilityId === "str" || this.abilityId === "dex" || this.abilityId === "con")
-      conditions.push("advReminderDisadvantagePhysicalRolls");
+    // TODO workaround for https://github.com/foundryvtt/dnd5e/issues/7861 (move to AttackSource after)
+    const conditions = ["attackDisadvantage"];
+    if (CONFIG.DND5E.abilities[this.abilityId]?.type === "physical") conditions.push("physicalAttackDisadvantage");
     return conditions;
+  }
+
+  get rollModes() {
+    const abilityLabel = CONFIG.DND5E.abilities[this.abilityId]?.label ?? "";
+
+    const modes = {};
+    modes["system.rolls.attack.mode"] = "DND5E.ROLL.FIELDS.rolls.attack.mode.label";
+    modes[`system.rolls.attack.${this.actionType}.mode`] = `DND5E.ROLL.FIELDS.rolls.attack.${this.actionType}.mode.label`;
+    modes[`system.abilities.${this.abilityId}.attack.roll.mode`] = {
+      stringId: "DND5E.ABILITY.Formatter.Attack.AdvantageMode",
+      data: { name: abilityLabel }
+    };
+    return modes;
   }
 
   _customUpdateOptions(accumulator) {
@@ -322,8 +327,8 @@ export class AttackReminder extends BaseReminder {
 }
 
 class AbilityBaseReminder extends BaseReminder {
-  constructor(actor, abilityId) {
-    super(actor);
+  constructor(actor, rules, abilityId) {
+    super(actor, rules);
 
     /** @type {string} */
     this.abilityId = abilityId;
@@ -342,8 +347,6 @@ class AbilityBaseReminder extends BaseReminder {
   }
 
   get disadvantageConditions() {
-    if (this.abilityId === "str" || this.abilityId === "dex" || this.abilityId === "con")
-      return ["advReminderDisadvantagePhysicalRolls"];
     return [];
   }
 }
@@ -354,9 +357,6 @@ export class AbilityCheckReminder extends AbilityBaseReminder {
     return super.advantageKeys.concat([
       "advantage.check.all",
       `advantage.check.${this.abilityId}`,
-      // TODO Midi 13.0.49 deprecated these, remove after 5.2.x is not supported
-      "advantage.ability.check.all",
-      `advantage.ability.check.${this.abilityId}`,
     ]);
   }
 
@@ -365,9 +365,6 @@ export class AbilityCheckReminder extends AbilityBaseReminder {
     return super.disadvantageKeys.concat([
       "disadvantage.check.all",
       `disadvantage.check.${this.abilityId}`,
-      // TODO Midi 13.0.49 deprecated these, remove after 5.2.x is not supported
-      "disadvantage.ability.check.all",
-      `disadvantage.ability.check.${this.abilityId}`,
     ]);
   }
 
@@ -375,17 +372,18 @@ export class AbilityCheckReminder extends AbilityBaseReminder {
     const abilityLabel = CONFIG.DND5E.abilities[this.abilityId]?.label ?? "";
 
     const modes = {};
+    modes["system.rolls.ability.check.mode"] = "DND5E.ROLL.FIELDS.rolls.ability.check.mode.label";
     modes[`system.abilities.${this.abilityId}.check.roll.mode`] = {
-      stringId: "DND5E.ABILITY.Configure.CheckLabel",
-      data: { ability: abilityLabel }
+      stringId: "DND5E.ABILITY.Formatter.Check.AdvantageMode",
+      data: { name: abilityLabel }
     };
     return modes;
   }
 }
 
 export class AbilitySaveReminder extends AbilityBaseReminder {
-  constructor(actor, abilityId, activity) {
-    super(actor, abilityId);
+  constructor(actor, rules, abilityId, activity) {
+    super(actor, rules, abilityId);
 
     /** @type {string[]} */
     this.statuses = this._getStatuses(activity);
@@ -404,9 +402,6 @@ export class AbilitySaveReminder extends AbilityBaseReminder {
     return super.advantageKeys.concat([
       "advantage.save.all",
       `advantage.save.${this.abilityId}`,
-      // TODO Midi 13.0.49 deprecated these, remove after 5.2.x is not supported
-      "advantage.ability.save.all",
-      `advantage.ability.save.${this.abilityId}`,
     ]);
   }
 
@@ -415,26 +410,17 @@ export class AbilitySaveReminder extends AbilityBaseReminder {
     return super.disadvantageKeys.concat([
       "disadvantage.save.all",
       `disadvantage.save.${this.abilityId}`,
-      // TODO Midi 13.0.49 deprecated these, remove after 5.2.x is not supported
-      "disadvantage.ability.save.all",
-      `disadvantage.ability.save.${this.abilityId}`,
     ]);
-  }
-
-  /** @override */
-  get advantageConditions() {
-    const conditions = [];
-    if (this.abilityId === "dex") conditions.push("advReminderAdvantageDexSave");
-    return conditions;
   }
 
   get rollModes() {
     const abilityLabel = CONFIG.DND5E.abilities[this.abilityId]?.label ?? "";
 
     const modes = {};
+    modes["system.rolls.ability.save.mode"] = "DND5E.ROLL.FIELDS.rolls.ability.save.mode.label";
     modes[`system.abilities.${this.abilityId}.save.roll.mode`] = {
-      stringId: "DND5E.ABILITY.Configure.SaveLabel",
-      data: { ability: abilityLabel }
+      stringId: "DND5E.ABILITY.Formatter.Save.AdvantageMode",
+      data: { name: abilityLabel }
     };
     return modes;
   }
@@ -456,14 +442,14 @@ export class AbilitySaveReminder extends AbilityBaseReminder {
 export class ConcentrationReminder extends AbilitySaveReminder {
   get rollModes() {
     const modes = super.rollModes;
-    modes["system.attributes.concentration.roll.mode"] = "DND5E.Concentration";
+    modes["system.attributes.concentration.roll.mode"] = "DND5E.CONCENTRATION.FIELDS.attributes.concentration.roll.mode.label";
     return modes;
   }
 }
 
 export class SkillReminder extends AbilityCheckReminder {
-  constructor(actor, abilityId, skillId, doubleProf, pace) {
-    super(actor, abilityId);
+  constructor(actor, rules, abilityId, skillId, doubleProf, pace) {
+    super(actor, rules, abilityId);
 
     /** @type {string} */
     this.skillId = skillId;
@@ -490,9 +476,10 @@ export class SkillReminder extends AbilityCheckReminder {
     const skillLabel = CONFIG.DND5E.skills[this.skillId]?.label ?? "";
 
     const modes = super.rollModes;
+    modes["system.rolls.ability.skill.mode"] = "DND5E.ROLL.FIELDS.rolls.ability.skill.mode.label";
     modes[`system.skills.${this.skillId}.roll.mode`] = {
-      stringId: "DND5E.ROLL.Section",
-      data: { label: skillLabel }
+      stringId: "DND5E.ABILITY.Formatter.Check.AdvantageMode",
+      data: { name: skillLabel }
     };
     return modes;
   }
@@ -510,8 +497,8 @@ export class SkillReminder extends AbilityCheckReminder {
 }
 
 export class ToolReminder extends AbilityCheckReminder {
-  constructor(actor, abilityId, toolId, doubleProf) {
-    super(actor, abilityId);
+  constructor(actor, rules, abilityId, toolId, doubleProf) {
+    super(actor, rules, abilityId);
 
     /** @type {string} */
     this.toolId = toolId;
@@ -523,9 +510,10 @@ export class ToolReminder extends AbilityCheckReminder {
     const toolLabel = dnd5e.documents.Trait.keyLabel(this.toolId, { trait: "tool" });
 
     const modes = super.rollModes;
+    modes["system.rolls.ability.tool.mode"] = "DND5E.ROLL.FIELDS.rolls.ability.tool.mode.label";
     modes[`system.tools.${this.toolId}.roll.mode`] = {
-      stringId: "DND5E.ROLL.Section",
-      data: { label: toolLabel }
+      stringId: "DND5E.ABILITY.Formatter.Check.AdvantageMode",
+      data: { name: toolLabel }
     };
     return modes;
   }
@@ -543,14 +531,14 @@ export class ToolReminder extends AbilityCheckReminder {
 export class InitiativeReminder extends AbilityCheckReminder {
   get rollModes() {
     const modes = super.rollModes;
-    modes["system.attributes.init.roll.mode"] = "DND5E.Initiative";
+    modes["system.attributes.init.roll.mode"] = "DND5E.INITIATIVE.FIELDS.attributes.init.roll.mode.label";
     return modes;
   }
 }
 
 export class DeathSaveReminder extends AbilityBaseReminder {
-  constructor(actor) {
-    super(actor, null);
+  constructor(actor, rules) {
+    super(actor, rules, null);
   }
 
   /** @override */
@@ -558,8 +546,6 @@ export class DeathSaveReminder extends AbilityBaseReminder {
     return super.advantageKeys.concat([
       "advantage.save.all",
       "advantage.deathSave",
-      // TODO Midi 13.0.49 deprecated this, remove after 5.2.x is not supported
-      "advantage.ability.save.all",
     ]);
   }
 
@@ -568,14 +554,13 @@ export class DeathSaveReminder extends AbilityBaseReminder {
     return super.disadvantageKeys.concat([
       "disadvantage.save.all",
       "disadvantage.deathSave",
-      // TODO Midi 13.0.49 deprecated this, remove after 5.2.x is not supported
-      "disadvantage.ability.save.all",
     ]);
   }
 
   get rollModes() {
     return {
-      "system.attributes.death.roll.mode": "DND5E.DeathSave"
+      "system.rolls.ability.save.mode": "DND5E.ROLL.FIELDS.rolls.ability.save.mode.label",
+      "system.attributes.death.roll.mode": "DND5E.DEATH.FIELDS.attributes.death.roll.mode.label",
     };
   }
 }

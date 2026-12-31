@@ -1,0 +1,23 @@
+{
+  "type": "ActiveEffect",
+  "folder": null,
+  "name": "Classes",
+  "color": null,
+  "sorting": "a",
+  "_id": "SiG2R33eilWVuh32",
+  "description": "",
+  "sort": 0,
+  "flags": {},
+  "_stats": {
+    "coreVersion": "14.367",
+    "systemId": "dnd5e",
+    "systemVersion": "6.0.0",
+    "createdTime": 1798493643437,
+    "modifiedTime": 1798493643437,
+    "lastModifiedBy": "X17RBkkyP8299YmK",
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null
+  },
+  "_key": "!folders!SiG2R33eilWVuh32"
+}

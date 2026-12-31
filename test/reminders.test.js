@@ -20,11 +20,12 @@ beforeAll(() => {
 describe("AttackReminder no legit active effects", () => {
   test("attack with no active effects should be normal", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const target = createActorWithFlags();
     const activity = createActivity("mwak", "str");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -35,10 +36,11 @@ describe("AttackReminder no legit active effects", () => {
 describe("AttackReminder advantage flags", () => {
   test("attack with advantage.all flag should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.all");
+    const rules = {};
     const activity = createActivity("mwak", "str");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -47,10 +49,11 @@ describe("AttackReminder advantage flags", () => {
 
   test("attack with advantage.attack.all flag should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.attack.all");
+    const rules = {};
     const activity = createActivity("mwak", "str");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -59,10 +62,11 @@ describe("AttackReminder advantage flags", () => {
 
   test("attack with advantage.attack.mwak flag should be advantage for Melee Weapon Attack", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.attack.mwak");
+    const rules = {};
     const activity = createActivity("mwak", "str");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -71,10 +75,11 @@ describe("AttackReminder advantage flags", () => {
 
   test("attack with advantage.attack.mwak flag should be normal for Ranged Weapon Attack", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.attack.mwak");
+    const rules = {};
     const activity = createActivity("rwak", "dex");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -83,10 +88,11 @@ describe("AttackReminder advantage flags", () => {
 
   test("attack with advantage.attack.cha flag should be advantage for Charisma Attack", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.attack.cha");
+    const rules = {};
     const activity = createActivity("rsak", "cha");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -95,10 +101,11 @@ describe("AttackReminder advantage flags", () => {
 
   test("attack with advantage.attack.cha flag should be normal for Intelligence Attack", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.attack.cha");
+    const rules = {};
     const activity = createActivity("rsak", "int");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -107,11 +114,12 @@ describe("AttackReminder advantage flags", () => {
 
   test("attack with grants.advantage.attack.all flag should be advantage", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const target = createActorWithFlags("flags.midi-qol.grants.advantage.attack.all");
     const activity = createActivity("rwak", "dex");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -120,11 +128,12 @@ describe("AttackReminder advantage flags", () => {
 
   test("attack with grants.advantage.attack.rwak flag should be advantage for Ranged Weapon Attack", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const target = createActorWithFlags("flags.midi-qol.grants.advantage.attack.rwak");
     const activity = createActivity("rwak", "dex");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -133,11 +142,12 @@ describe("AttackReminder advantage flags", () => {
 
   test("attack with grants.advantage.attack.rwak flag should be advantage for Ranged Spell Attack", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const target = createActorWithFlags("flags.midi-qol.grants.advantage.attack.rwak");
     const activity = createActivity("rsak", "wis");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -148,10 +158,11 @@ describe("AttackReminder advantage flags", () => {
 describe("AttackReminder disadvantage flags", () => {
   test("attack with disadvantage.all flag should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.all");
+    const rules = {};
     const activity = createActivity("mwak", "str");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBeUndefined;
@@ -160,10 +171,11 @@ describe("AttackReminder disadvantage flags", () => {
 
   test("attack with disadvantage.attack.all flag should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.attack.all");
+    const rules = {};
     const activity = createActivity("mwak", "str");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -172,10 +184,11 @@ describe("AttackReminder disadvantage flags", () => {
 
   test("attack with disadvantage.attack.mwak flag should be disadvantage for Melee Weapon Attack", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.attack.mwak");
+    const rules = {};
     const activity = createActivity("mwak", "str");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -184,10 +197,11 @@ describe("AttackReminder disadvantage flags", () => {
 
   test("attack with disadvantage.attack.mwak flag should be normal for Ranged Weapon Attack", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.attack.mwak");
+    const rules = {};
     const activity = createActivity("rwak", "dex");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -196,10 +210,11 @@ describe("AttackReminder disadvantage flags", () => {
 
   test("attack with disadvantage.attack.cha flag should be disadvantage for Charisma Attack", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.attack.cha");
+    const rules = {};
     const activity = createActivity("rsak", "cha");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -208,10 +223,11 @@ describe("AttackReminder disadvantage flags", () => {
 
   test("attack with disadvantage.attack.cha flag should be normal for Intelligence Attack", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.attack.cha");
+    const rules = {};
     const activity = createActivity("rsak", "int");
     const options = {};
 
-    const reminder = new AttackReminder(actor, null, activity);
+    const reminder = new AttackReminder(actor, rules, null, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -220,11 +236,12 @@ describe("AttackReminder disadvantage flags", () => {
 
   test("attack with grants.disadvantage.attack.all flag should be disadvantage", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const target = createActorWithFlags("flags.midi-qol.grants.disadvantage.attack.all");
     const activity = createActivity("rwak", "dex");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -233,11 +250,12 @@ describe("AttackReminder disadvantage flags", () => {
 
   test("attack with grants.disadvantage.attack.rwak flag should be disadvantage for Ranged Weapon Attack", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const target = createActorWithFlags("flags.midi-qol.grants.disadvantage.attack.rwak");
     const activity = createActivity("rwak", "dex");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -246,11 +264,12 @@ describe("AttackReminder disadvantage flags", () => {
 
   test("attack with grants.disadvantage.attack.rwak flag should be disadvantage for Ranged Spell Attack", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const target = createActorWithFlags("flags.midi-qol.grants.disadvantage.attack.rwak");
     const activity = createActivity("rsak", "wis");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -261,12 +280,13 @@ describe("AttackReminder disadvantage flags", () => {
 describe("AttackReminder both advantage and disadvantage flags", () => {
   test("attack with both advantage and disadvantage has both set to false", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.attack.rsak");
+    const rules = {};
     // simulates Dodge
     const target = createActorWithFlags("flags.midi-qol.grants.disadvantage.attack.all");
     const activity = createActivity("rsak", "wis");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -275,12 +295,13 @@ describe("AttackReminder both advantage and disadvantage flags", () => {
 
   test("attack with wrong advantage and same disadvantage should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.attack.mwak");
+    const rules = {};
     // simulates Dodge
     const target = createActorWithFlags("flags.midi-qol.grants.disadvantage.attack.all");
     const activity = createActivity("rsak", "wis");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -289,12 +310,13 @@ describe("AttackReminder both advantage and disadvantage flags", () => {
 
   test("attack with same advantage and wrong disadvantage should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.attack.rsak");
+    const rules = {};
     // simulates Dodge
     const target = createActorWithFlags("flags.midi-qol.grants.disadvantage.attack.mwak");
     const activity = createActivity("rsak", "wis");
     const options = {};
 
-    const reminder = new AttackReminder(actor, target, activity);
+    const reminder = new AttackReminder(actor, rules, target, activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -305,9 +327,10 @@ describe("AttackReminder both advantage and disadvantage flags", () => {
 describe("AbilityCheckReminder no legit active effects", () => {
   test("ability check with no active effects should be normal", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -318,9 +341,10 @@ describe("AbilityCheckReminder no legit active effects", () => {
 describe("AbilityCheckReminder advantage flags", () => {
   test("ability check with advantage.all flag should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -329,9 +353,10 @@ describe("AbilityCheckReminder advantage flags", () => {
 
   test("ability check with advantage.ability.all should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.ability.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -340,9 +365,10 @@ describe("AbilityCheckReminder advantage flags", () => {
 
   test("ability check with advantage.check.all should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.check.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -351,9 +377,10 @@ describe("AbilityCheckReminder advantage flags", () => {
 
   test("ability check with advantage.check.str should be advantage for str check", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.check.str");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -362,9 +389,10 @@ describe("AbilityCheckReminder advantage flags", () => {
 
   test("ability check with advantage.check.str should be normal for con check", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.check.str");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "con");
+    const reminder = new AbilityCheckReminder(actor, rules, "con");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -375,9 +403,10 @@ describe("AbilityCheckReminder advantage flags", () => {
 describe("AbilityCheckReminder disadvantage flags", () => {
   test("ability check with disadvantage.all flag should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -386,9 +415,10 @@ describe("AbilityCheckReminder disadvantage flags", () => {
 
   test("ability check with disadvantage.ability.all should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.ability.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -397,9 +427,10 @@ describe("AbilityCheckReminder disadvantage flags", () => {
 
   test("ability check with disadvantage.check.all should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.check.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -408,9 +439,10 @@ describe("AbilityCheckReminder disadvantage flags", () => {
 
   test("ability check with disadvantage.check.str should be disadvantage for str check", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.check.str");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -419,9 +451,10 @@ describe("AbilityCheckReminder disadvantage flags", () => {
 
   test("ability check with disadvantage.check.str should be normal for con check", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.check.str");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "con");
+    const reminder = new AbilityCheckReminder(actor, rules, "con");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -435,9 +468,10 @@ describe("AbilityCheckReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.check.all",
       "flags.midi-qol.disadvantage.check.cha"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "cha");
+    const reminder = new AbilityCheckReminder(actor, rules, "cha");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -449,9 +483,10 @@ describe("AbilityCheckReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.check.str",
       "flags.midi-qol.disadvantage.check.cha"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "cha");
+    const reminder = new AbilityCheckReminder(actor, rules, "cha");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -463,9 +498,10 @@ describe("AbilityCheckReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.check.str",
       "flags.midi-qol.disadvantage.check.cha"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilityCheckReminder(actor, "str");
+    const reminder = new AbilityCheckReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -476,9 +512,10 @@ describe("AbilityCheckReminder both advantage and disadvantage flags", () => {
 describe("AbilitySaveReminder no legit active effects", () => {
   test("saving throw with no active effects should be normal", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "wis");
+    const reminder = new AbilitySaveReminder(actor, rules, "wis");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -489,9 +526,10 @@ describe("AbilitySaveReminder no legit active effects", () => {
 describe("AbilitySaveReminder advantage flags", () => {
   test("saving throw with advantage.all flag should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "wis");
+    const reminder = new AbilitySaveReminder(actor, rules, "wis");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -500,9 +538,10 @@ describe("AbilitySaveReminder advantage flags", () => {
 
   test("saving throw with advantage.ability.all should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.ability.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "wis");
+    const reminder = new AbilitySaveReminder(actor, rules, "wis");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -511,9 +550,10 @@ describe("AbilitySaveReminder advantage flags", () => {
 
   test("saving throw with advantage.save.all should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.save.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "wis");
+    const reminder = new AbilitySaveReminder(actor, rules, "wis");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -522,9 +562,10 @@ describe("AbilitySaveReminder advantage flags", () => {
 
   test("saving throw with advantage.save.wis should be advantage for wis save", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.save.wis");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "wis");
+    const reminder = new AbilitySaveReminder(actor, rules, "wis");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -533,9 +574,10 @@ describe("AbilitySaveReminder advantage flags", () => {
 
   test("saving throw with advantage.save.wis should be normal for dex save", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.save.wis");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "dex");
+    const reminder = new AbilitySaveReminder(actor, rules, "dex");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -546,9 +588,10 @@ describe("AbilitySaveReminder advantage flags", () => {
 describe("AbilitySaveReminder disadvantage flags", () => {
   test("saving throw with disadvantage.all flag should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "wis");
+    const reminder = new AbilitySaveReminder(actor, rules, "wis");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -557,9 +600,10 @@ describe("AbilitySaveReminder disadvantage flags", () => {
 
   test("saving throw with disadvantage.ability.all should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.ability.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "wis");
+    const reminder = new AbilitySaveReminder(actor, rules, "wis");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -568,9 +612,10 @@ describe("AbilitySaveReminder disadvantage flags", () => {
 
   test("saving throw with disadvantage.save.all should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.save.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "wis");
+    const reminder = new AbilitySaveReminder(actor, rules, "wis");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -579,9 +624,10 @@ describe("AbilitySaveReminder disadvantage flags", () => {
 
   test("saving throw with disadvantage.save.wis should be disadvantage for wis save", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.save.wis");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "wis");
+    const reminder = new AbilitySaveReminder(actor, rules, "wis");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -590,9 +636,10 @@ describe("AbilitySaveReminder disadvantage flags", () => {
 
   test("saving throw with disadvantage.save.wis should be normal for con save", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.save.wis");
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "con");
+    const reminder = new AbilitySaveReminder(actor, rules, "con");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -606,9 +653,10 @@ describe("AbilitySaveReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.save.all",
       "flags.midi-qol.disadvantage.save.dex"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "dex");
+    const reminder = new AbilitySaveReminder(actor, rules, "dex");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -620,9 +668,10 @@ describe("AbilitySaveReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.save.str",
       "flags.midi-qol.disadvantage.save.cha"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "cha");
+    const reminder = new AbilitySaveReminder(actor, rules, "cha");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -634,9 +683,10 @@ describe("AbilitySaveReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.save.str",
       "flags.midi-qol.disadvantage.save.cha"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "str");
+    const reminder = new AbilitySaveReminder(actor, rules, "str");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -659,10 +709,11 @@ describe("AbilitySaveReminder using roll mode", () => {
 
   test("saving throw with activity that has no effects should be normal", () => {
     const actor = createActorWithRollModes();
+    const rules = {};
     const activity = createActivity();
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "con", activity);
+    const reminder = new AbilitySaveReminder(actor, rules, "con", activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -671,10 +722,11 @@ describe("AbilitySaveReminder using roll mode", () => {
 
   test("saving throw with activity that has an effect with one status but no flags should be normal", () => {
     const actor = createActorWithRollModes();
+    const rules = {};
     const activity = createActivity("poisoned");
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "con", activity);
+    const reminder = new AbilitySaveReminder(actor, rules, "con", activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -683,10 +735,11 @@ describe("AbilitySaveReminder using roll mode", () => {
 
   test("saving throw with activity with a different status should be normal", () => {
     const actor = createActorWithRollModes({ key: "flags.adv-reminder.statuses.charmed.save.roll.mode", type: "add", value: "1" });
+    const rules = {};
     const activity = createActivity("poisoned");
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "con", activity);
+    const reminder = new AbilitySaveReminder(actor, rules, "con", activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -695,10 +748,11 @@ describe("AbilitySaveReminder using roll mode", () => {
 
   test("saving throw with activity with same status should be advantage", () => {
     const actor = createActorWithRollModes({ key: "flags.adv-reminder.statuses.poisoned.save.roll.mode", type: "add", value: "1" });
+    const rules = {};
     const activity = createActivity("poisoned");
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "con", activity);
+    const reminder = new AbilitySaveReminder(actor, rules, "con", activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -707,10 +761,11 @@ describe("AbilitySaveReminder using roll mode", () => {
 
   test("saving throw with activity with same rider should be advantage", () => {
     const actor = createActorWithRollModes({ key: "flags.adv-reminder.statuses.poisoned.save.roll.mode", type: "add", value: "1" });
+    const rules = {};
     const activity = createActivity(undefined, "poisoned");
     const options = {};
 
-    const reminder = new AbilitySaveReminder(actor, "con", activity);
+    const reminder = new AbilitySaveReminder(actor, rules, "con", activity);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -721,9 +776,10 @@ describe("AbilitySaveReminder using roll mode", () => {
 describe("SkillReminder no legit active effects", () => {
   test("skill check with no active effects should be normal", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -734,9 +790,10 @@ describe("SkillReminder no legit active effects", () => {
 describe("SkillReminder advantage flags", () => {
   test("skill check with advantage.all flag should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -745,9 +802,10 @@ describe("SkillReminder advantage flags", () => {
 
   test("skill check with advantage.ability.all should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.ability.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -756,9 +814,10 @@ describe("SkillReminder advantage flags", () => {
 
   test("skill check with advantage.check.all should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.check.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -767,9 +826,10 @@ describe("SkillReminder advantage flags", () => {
 
   test("skill check with advantage.check.wis should be advantage for prc check", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.check.wis");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -778,9 +838,10 @@ describe("SkillReminder advantage flags", () => {
 
   test("skill check with advantage.check.wis should be normal for arc check", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.check.wis");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "int", "arc");
+    const reminder = new SkillReminder(actor, rules, "int", "arc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -789,9 +850,10 @@ describe("SkillReminder advantage flags", () => {
 
   test("skill check with advantage.skill.all should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.skill.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -800,9 +862,10 @@ describe("SkillReminder advantage flags", () => {
 
   test("skill check with advantage.skill.prc should be advantage for prc check", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.skill.prc");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -811,9 +874,10 @@ describe("SkillReminder advantage flags", () => {
 
   test("skill check with advantage.skill.prc should be normal for arc check", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.skill.prc");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "int", "arc");
+    const reminder = new SkillReminder(actor, rules, "int", "arc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -824,9 +888,10 @@ describe("SkillReminder advantage flags", () => {
 describe("SkillReminder disadvantage flags", () => {
   test("skill check with disadvantage.all flag should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -835,9 +900,10 @@ describe("SkillReminder disadvantage flags", () => {
 
   test("skill check with disadvantage.ability.all should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.ability.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -846,9 +912,10 @@ describe("SkillReminder disadvantage flags", () => {
 
   test("skill check with disadvantage.check.all should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.check.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -857,9 +924,10 @@ describe("SkillReminder disadvantage flags", () => {
 
   test("skill check with disadvantage.check.wis should be disadvantage for prc check", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.check.wis");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -868,9 +936,10 @@ describe("SkillReminder disadvantage flags", () => {
 
   test("skill check with disadvantage.check.wis should be normal for arc check", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.check.wis");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "int", "arc");
+    const reminder = new SkillReminder(actor, rules, "int", "arc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -879,9 +948,10 @@ describe("SkillReminder disadvantage flags", () => {
 
   test("skill check with disadvantage.skill.all should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.skill.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -890,9 +960,10 @@ describe("SkillReminder disadvantage flags", () => {
 
   test("skill check with disadvantage.skill.prc should be disadvantage for prc check", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.skill.prc");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -901,9 +972,10 @@ describe("SkillReminder disadvantage flags", () => {
 
   test("skill check with disadvantage.skill.prc should be normal for arc check", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.skill.prc");
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "int", "arc");
+    const reminder = new SkillReminder(actor, rules, "int", "arc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -917,9 +989,10 @@ describe("SkillReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.skill.all",
       "flags.midi-qol.disadvantage.skill.prc"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -931,9 +1004,10 @@ describe("SkillReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.skill.ath",
       "flags.midi-qol.disadvantage.skill.prc"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -945,9 +1019,10 @@ describe("SkillReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.skill.prc",
       "flags.midi-qol.disadvantage.skill.arc"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new SkillReminder(actor, "wis", "prc");
+    const reminder = new SkillReminder(actor, rules, "wis", "prc");
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -958,9 +1033,10 @@ describe("SkillReminder both advantage and disadvantage flags", () => {
 describe("DeathSaveReminder no legit active effects", () => {
   test("death save with no active effects should be normal", () => {
     const actor = createActorWithFlags();
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -971,9 +1047,10 @@ describe("DeathSaveReminder no legit active effects", () => {
 describe("DeathSaveReminder advantage flags", () => {
   test("death save with advantage.all flag should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -982,9 +1059,10 @@ describe("DeathSaveReminder advantage flags", () => {
 
   test("death save with advantage.ability.all should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.ability.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -993,9 +1071,10 @@ describe("DeathSaveReminder advantage flags", () => {
 
   test("death save with advantage.save.all should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.save.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -1004,9 +1083,10 @@ describe("DeathSaveReminder advantage flags", () => {
 
   test("death save with advantage.deathSave should be advantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.advantage.deathSave");
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(true);
@@ -1017,9 +1097,10 @@ describe("DeathSaveReminder advantage flags", () => {
 describe("DeathSaveReminder disadvantage flags", () => {
   test("death save with disadvantage.all flag should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -1028,9 +1109,10 @@ describe("DeathSaveReminder disadvantage flags", () => {
 
   test("death save with disadvantage.ability.all should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.ability.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -1039,9 +1121,10 @@ describe("DeathSaveReminder disadvantage flags", () => {
 
   test("death save with disadvantage.save.all should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.save.all");
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -1050,9 +1133,10 @@ describe("DeathSaveReminder disadvantage flags", () => {
 
   test("death save with disadvantage.deathSave should be disadvantage", () => {
     const actor = createActorWithFlags("flags.midi-qol.disadvantage.deathSave");
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);
@@ -1066,9 +1150,10 @@ describe("DeathSaveReminder both advantage and disadvantage flags", () => {
       "flags.midi-qol.advantage.save.all",
       "flags.midi-qol.disadvantage.deathSave"
     );
+    const rules = {};
     const options = {};
 
-    const reminder = new DeathSaveReminder(actor);
+    const reminder = new DeathSaveReminder(actor, rules);
     reminder.updateOptions(options);
 
     expect(options.advantage).toBe(false);

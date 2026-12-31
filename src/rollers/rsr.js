@@ -56,14 +56,17 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const target = getTarget();
     const distanceFn = getDistanceToTargetFn(message.data.speaker);
     const activity = config.subject;
+    // copied from AttackActivity#rollAttack
+    const rollData = activity.item.getRollData({ roll: { ability: activity.ability, attackMode: config.attackMode } });
+    const rules = { category: "attack", actor: activity.actor, item: activity.item, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new AttackMessage(activity.actor, target, activity).addMessage(dialog);
-      if (showSources) new AttackSource(activity.actor, target, activity, distanceFn).updateOptions(dialog);
+      new AttackMessage(activity.actor, rules, target, activity).addMessage(dialog);
+      if (showSources) new AttackSource(activity.actor, rules, target, activity, distanceFn).updateOptions(dialog);
     }
 
     if (this._doReminder(config, dialog, message))
-      new AttackReminder(activity.actor, target, activity, distanceFn).updateOptions(config.rolls[0].options);
+      new AttackReminder(activity.actor, rules, target, activity, distanceFn).updateOptions(config.rolls[0].options);
   }
 
   preRollSavingThrowV2(config, dialog, message) {
@@ -76,15 +79,19 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const actor = config.subject;
     const abilityId = config.ability;
     const failChecker = new AbilitySaveFail(actor, abilityId);
-    if (failChecker.fails(message)) return false;
+    if (failChecker.fails(config, dialog)) return;
+
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "save", actor, rollData };
 
     if (this._doMessages(config, dialog)) {
-      new AbilitySaveMessage(actor, abilityId).addMessage(dialog);
-      if (showSources) new AbilitySaveSource(actor, abilityId).updateOptions(dialog);
+      new AbilitySaveMessage(actor, rules, abilityId).addMessage(dialog);
+      if (showSources) new AbilitySaveSource(actor, rules, abilityId).updateOptions(dialog);
     }
 
     if (this._doReminder(config, dialog, message))
-      new AbilitySaveReminder(actor, abilityId).updateOptions(config.rolls[0].options);
+      new AbilitySaveReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
   }
 
   preRollConcentrationV2(config, dialog, message) {
@@ -96,12 +103,19 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = config.ability;
+    const failChecker = new AbilitySaveFail(actor, abilityId);
+    if (failChecker.fails(config, dialog)) return;
+
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "save", actor, rollData };
+
     if (this._doMessages(config, dialog)) {
-      new ConcentrationMessage(actor, abilityId).addMessage(dialog);
-      if (showSources) new ConcentrationSource(actor, abilityId).updateOptions(dialog);
+      new ConcentrationMessage(actor, rules, abilityId).addMessage(dialog);
+      if (showSources) new ConcentrationSource(actor, rules, abilityId).updateOptions(dialog);
     }
     if (this._doReminder(config, dialog, message))
-      new ConcentrationReminder(actor, abilityId).updateOptions(config.rolls[0].options);
+      new ConcentrationReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
   }
 
   preRollAbilityCheckV2(config, dialog, message) {
@@ -113,13 +127,17 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = config.ability;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "check", actor, rollData };
+
     if (this._doMessages(config, dialog)) {
-      new AbilityCheckMessage(actor, abilityId).addMessage(dialog);
-      if (showSources) new AbilityCheckSource(actor, abilityId).updateOptions(dialog);
+      new AbilityCheckMessage(actor, rules, abilityId).addMessage(dialog);
+      if (showSources) new AbilityCheckSource(actor, rules, abilityId).updateOptions(dialog);
     }
 
     if (this._doReminder(config, dialog, message))
-      new AbilityCheckReminder(actor, abilityId).updateOptions(config.rolls[0].options);
+      new AbilityCheckReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
   }
 
   preRollSkillV2(config, dialog, message) {
@@ -133,14 +151,25 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const ability = config.ability;
     const skillId = config.skill;
     const doubleProf = this.isDoubleProf(config);
-    const pace = dnd5e.dataModels.shared.MovementField.getTravelPaceMode(config.pace, config.skill);
+    const pace = dnd5e.dataModels.actor.TravelField.getTravelPaceMode(config.pace, config.skill);
+    // copied from Actor5e#rollSkillTool
+    const rollData = actor.getRollData({ roll: true });
+    rollData.roll = {
+      ability,
+      proficient: dnd5e.dataModels.actor.CommonTemplate
+        .calculateSkillToolProficiency(actor, ability, config).multiplier >= 1,
+      skill: skillId,
+      type: "skill",
+    };
+    const rules = { category: "check", actor, rollData };
+
     if (this._doMessages(config, dialog)) {
-      new SkillMessage(actor, ability, skillId).addMessage(dialog);
-      if (showSources) new SkillSource(actor, ability, skillId, doubleProf, pace).updateOptions(dialog);
+      new SkillMessage(actor, rules, ability, skillId).addMessage(dialog);
+      if (showSources) new SkillSource(actor, rules, ability, skillId, doubleProf, pace).updateOptions(dialog);
     }
 
     if (this._doReminder(config, dialog, message))
-      new SkillReminder(actor, ability, skillId, doubleProf, pace).updateOptions(config.rolls[0].options);
+      new SkillReminder(actor, rules, ability, skillId, doubleProf, pace).updateOptions(config.rolls[0].options);
   }
 
   preRollToolV2(config, dialog, message) {
@@ -154,13 +183,24 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     const ability = config.ability;
     const toolId = config.tool;
     const doubleProf = this.isDoubleProf(config);
+    // copied from Actor5e#rollSkillTool
+    const rollData = actor.getRollData({ roll: true });
+    rollData.roll = {
+      ability,
+      proficient: dnd5e.dataModels.actor.CommonTemplate
+        .calculateSkillToolProficiency(actor, ability, config).multiplier >= 1,
+      tool: toolId,
+      type: "tool",
+    };
+    const rules = { category: "check", actor, rollData };
+
     if (this._doMessages(config, dialog)) {
-      new ToolMessage(actor, ability, toolId).addMessage(dialog);
-      if (showSources) new ToolSource(actor, ability, toolId, doubleProf).updateOptions(dialog);
+      new ToolMessage(actor, rules, ability, toolId).addMessage(dialog);
+      if (showSources) new ToolSource(actor, rules, ability, toolId, doubleProf).updateOptions(dialog);
     }
 
     if (this._doReminder(config, dialog, message))
-      new ToolReminder(actor, ability, toolId, doubleProf).updateOptions(config.rolls[0].options);
+      new ToolReminder(actor, rules, ability, toolId, doubleProf).updateOptions(config.rolls[0].options);
   }
 
   preRollInitiativeDialogV2(config, dialog, message) {
@@ -172,13 +212,17 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
 
     const actor = config.subject;
     const abilityId = actor.system.attributes?.init?.ability || CONFIG.DND5E.defaultAbilities.initiative;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "check", actor, rollData };
+
     if (this._doMessages(config, dialog)) {
-      new InitiativeMessage(actor, abilityId).addMessage(dialog);
-      if (showSources) new InitiativeSource(actor, abilityId).updateOptions(dialog);
+      new InitiativeMessage(actor, rules, abilityId).addMessage(dialog);
+      if (showSources) new InitiativeSource(actor, rules, abilityId).updateOptions(dialog);
     }
 
     if (this._doReminder(config, dialog, message))
-      new InitiativeReminder(actor, abilityId).updateOptions(config.rolls[0].options);
+      new InitiativeReminder(actor, rules, abilityId).updateOptions(config.rolls[0].options);
   }
 
   preRollDeathSaveV2(config, dialog, message) {
@@ -189,13 +233,17 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     config[CoreRollerHooks.PROCESSED_PROP] = true;
 
     const actor = config.subject;
+    // partially copied from Actor5e#rollD20Test, but reuse rollData
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: "save", actor, rollData };
+
     if (this._doMessages(config, dialog)) {
-      new DeathSaveMessage(actor).addMessage(dialog);
-      if (showSources) new DeathSaveSource(actor).updateOptions(dialog);
+      new DeathSaveMessage(actor, rules).addMessage(dialog);
+      if (showSources) new DeathSaveSource(actor, rules).updateOptions(dialog);
     }
 
     if (this._doReminder(config, dialog, message))
-      new DeathSaveReminder(actor).updateOptions(config.rolls[0].options);
+      new DeathSaveReminder(actor, rules).updateOptions(config.rolls[0].options);
   }
 
   preRollDamageV2(config, dialog, message) {
@@ -208,18 +256,21 @@ export default class ReadySetRollHooks extends CoreRollerHooks {
     // damage/healing enricher doesn't have an activity, skip
     if (!activity) return;
 
-    if (this._doMessages(config, dialog)) {
-      new DamageMessage(activity.actor, target, activity).addMessage(dialog);
-      if (showSources) new CriticalSource(activity.actor, target, activity, distanceFn, config.event).updateOptions(dialog);
-    }
+    const rollData = config.rolls?.[0]?.data;
+    const rules = { category: message.data.type, actor: activity.actor, item: activity.item, rollData };
+
     if (this._doReminder(config, dialog, message)) {
       new CriticalReminder(activity.actor, target, activity, distanceFn).updateOptions(config);
+      // update rules roll data
+      rollData.roll.isCritical = config.isCritical;
       // for RSR, copy to rolls too
       for (const roll of config.rolls) {
         roll.options.isCritical = config.isCritical;
       }
-      // workaround for https://github.com/foundryvtt/dnd5e/issues/5455
-      dialog.options.defaultButton = config.isCritical ? "critical" : "normal";
+    }
+    if (this._doMessages(config, dialog)) {
+      new DamageMessage(activity.actor, rules, target, activity).addMessage(dialog);
+      if (showSources) new CriticalSource(activity.actor, target, activity, distanceFn, config.event).updateOptions(dialog);
     }
   }
 

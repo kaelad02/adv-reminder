@@ -74,10 +74,7 @@ class LabelAccumulator extends LabelMixin(AdvantageAccumulator) {
    */
   applyRollModes(actor, rollModes) {
     const source = actor._source;
-    const localize = (l) => {
-      const first = (typeof l === "string") ? game.i18n.localize(l) : game.i18n.format(l.stringId, l.data);
-      return `${first} ${game.i18n.localize("DND5E.AdvantageMode")}`;
-    };
+    const localize = (l) => (typeof l === "string") ? game.i18n.localize(l) : game.i18n.format(l.stringId, l.data);
 
     Object.entries(rollModes).forEach(([key, label]) => {
       const mode = foundry.utils.getProperty(source, key);
@@ -127,6 +124,37 @@ class LabelAccumulator extends LabelMixin(AdvantageAccumulator) {
     if (delta !== -1 && delta !== 0) return;
     this.counts.advantages.suppressed.push(change.effect.link);
     if (delta === -1) this.counts.disadvantages.labels.push(change.effect.link);
+  }
+
+  /**
+   * Apply labels from the Active Effect rules for this roll.
+   * @param rules
+   */
+  applyRules(rules) {
+    debug("applyRules rules", rules);
+    dnd5e.documents.AppliedRules.collect(`${rules.category}:advantage`, rules.actor, rules.item)
+      .filterWith(rules.rollData)
+      .filter(change => change.value !== "" && change.value != null)
+      .forEach(change => {
+        const value = String(change.value);
+        // copied from RulesIterator#toAdvantageCounts
+        switch(value) {
+          // 1 - Add advantage
+          case "1":
+          case "+1": this.counts.advantages.labels.push(change.effect.link); break;
+          // -1 - Add disadvantage
+          case "-1": this.counts.disadvantages.labels.push(change.effect.link); break;
+          // =1 - Always advantage
+          case "=1":
+          case "=+1": this.counts.override = {label: change.effect.link, mode: 1}; break;
+          // =-1 - Always disadvantage
+          case "=-1": this.counts.override = {label: change.effect.link, mode: -1}; break;
+          // >=0 - Cannot have disadvantage
+          case ">=0": this.counts.disadvantages.suppressed.push(change.effect.link); break;
+          // <=0 - Cannot have advantage
+          case "<=0": this.counts.advantages.suppressed.push(change.effect.link); break;
+        }
+      });
   }
 
   applyFlags(actorFlags, advKeys, disKeys) {
@@ -186,7 +214,7 @@ const SourceMixin = (superclass) =>
 
     static UpdateMessage = "checking for adv/dis effects to display their source";
 
-    _rollModeCounts(rollModes) {
+    _rollModeCounts(rollModes, rules) {
       return {
         override: null, // if overridden, should be { label: "foo", mode: 1 }
         advantages: { labels: [], subtracted: [], suppressed: [] },
@@ -204,14 +232,47 @@ const SourceMixin = (superclass) =>
         accumulator.applyRollModes(this.actor, rollModes);
         accumulator.applyRollModeEffects(this.actor, Object.keys(rollModes));
       }
+
+      // apply Active Effect Rules
+      if (this.rules) accumulator.applyRules(this.rules);
+    }
+
+    /**
+     * Check _source to see if a `dnd5e` flag is set directly on the actor.
+     */
+    _applyFlagSource(accumulator, flags) {
+      flags
+        .filter(flag => foundry.utils.getProperty(this.actor._source, `flags.dnd5e.${flag}`))
+        .forEach(flag => accumulator.advantage(CONFIG.DND5E.characterFlags[flag]?.name));
+    }
+
+    /**
+     * Check active effects for any `dnd5e` flags.
+     */
+    _applyFlagEffects(accumulator, flags) {
+      const flagKeys = flags.map(flag => `flags.dnd5e.${flag}`);
+      this.actor.appliedEffects
+        .forEach((effect) => {
+          const hasFlag = effect.system.changes
+            .map(change => change.key)
+            .some(key => flagKeys.includes(key));
+          if (hasFlag) accumulator.advantage(effect.link);
+        });
     }
   };
 
 export class AttackSource extends SourceMixin(AttackReminder) {}
 
 export class AbilitySaveSource extends SourceMixin(AbilitySaveReminder) {
+  get advantageConditions() {
+    const conditions = [];
+    if (this.abilityId === "dex") conditions.push("dexteritySaveAdvantage");
+    return super.advantageConditions.concat(conditions);
+  }
+
   get disadvantageConditions() {
     const conditions = ["abilitySaveDisadvantage"];
+    if (CONFIG.DND5E.abilities[this.abilityId]?.type === "physical") conditions.push("physicalSaveDisadvantage");
     if (this.abilityId === "dex") conditions.push("dexteritySaveDisadvantage");
     return super.disadvantageConditions.concat(conditions);
   }
@@ -221,7 +282,9 @@ export class ConcentrationSource extends SourceMixin(ConcentrationReminder) {}
 
 export class AbilityCheckSource extends SourceMixin(AbilityCheckReminder) {
   get disadvantageConditions() {
-    return super.disadvantageConditions.concat("abilityCheckDisadvantage");
+    const conditions = ["abilityCheckDisadvantage"];
+    if (CONFIG.DND5E.abilities[this.abilityId]?.type === "physical") conditions.push("physicalCheckDisadvantage");
+    return super.disadvantageConditions.concat(conditions);
   }
 }
 
@@ -232,11 +295,17 @@ export class SkillSource extends SourceMixin(SkillReminder) {
     // similar to what AttributesFields#prepareArmorClass does
     // Check for stealth disadvantage from armor
     if (this.skillId === "ste") {
-      const armors = this.actor.itemTypes.equipment
-        .filter(equip => equip.system.equipped && equip.system.type.value in CONFIG.DND5E.armorTypes)
-        .filter(equip => equip.system.type.value !== "shield");
-      if (armors[0]?.system.properties.has("stealthDisadvantage"))
-        accumulator.disadvantage(armors[0].link);
+      const equippedArmor = this.actor.system.attributes.ac.equippedArmor;
+      if (equippedArmor && equippedArmor.system.properties.has("stealthDisadvantage"))
+        accumulator.disadvantage(equippedArmor.link);
+    }
+
+    // similar to CreatureTemplate#prepareSkill for remarkableAthlete
+    if (CONFIG.DND5E.characterFlags.remarkableAthlete.skills.includes(this.skillId) &&
+      dnd5e.settings.rulesVersion === "modern") {
+      const flags = ["remarkableAthlete"];
+      this._applyFlagSource(accumulator, flags);
+      this._applyFlagEffects(accumulator, flags);
     }
   }
 }
@@ -261,29 +330,6 @@ export class InitiativeSource extends SourceMixin(InitiativeReminder) {
       this._applyFlagSource(accumulator, flags);
       this._applyFlagEffects(accumulator, flags);
     }
-  }
-
-  /**
-   * Check _source to see if some initiative advantage flags are set directly on the actor.
-   */
-  _applyFlagSource(accumulator, flags) {
-    flags
-      .filter(flag => foundry.utils.getProperty(this.actor._source, `flags.dnd5e.${flag}`))
-      .forEach(flag => accumulator.advantage(CONFIG.DND5E.characterFlags[flag]?.name));
-  }
-
-  /**
-   * Check active effects for any initiative advantage flags.
-   */
-  _applyFlagEffects(accumulator, flags) {
-    const flagKeys = flags.map(flag => `flags.dnd5e.${flag}`);
-    this.actor.appliedEffects
-      .forEach((effect) => {
-        const hasFlag = effect.changes
-          .map(change => change.key)
-          .some(key => flagKeys.includes(key));
-        if (hasFlag) accumulator.advantage(effect.link);
-      });
   }
 }
 
@@ -352,9 +398,6 @@ export class CriticalSource extends SourceMixin(CriticalReminder) {
   }
 
   _applyNat20(counts) {
-    // only do this check on 4.3
-    if (!foundry.utils.isNewerVersion(game.system.version, "4.2.99")) return;
-
     // check if the preceding attack roll was a critical hit
     const messageId = this.event?.currentTarget?.dataset?.messageId;
     if (messageId) {

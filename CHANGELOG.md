@@ -1,3 +1,31 @@
+# 6.0.0
+
+- feature: updated minimum versions to Foundry 14.367 and dnd5e 6.0.0
+- feature: apply Remarkable Athlete special trait to Athletics skill checks
+- feature: update condition effects, supporting new ones the system added and remove some custom ones they duplicate
+
+Support new Active Effect features:
+- feature: add support for Active Effect phases and change conditions
+- feature: support the system's new advantage mode keys for attacks and global check/save/skill/tool
+- feature: support Active Effect Rules
+
+Message Rule:
+- feature: add a new Message rule type to add messages to the different kinds of rolls the system has, instead of the active effect keys starting with `flags.adv-reminder.message.`
+- feature: [#29](https://github.com/kaelad02/adv-reminder/issues/29) support messages on a critical hit using the new Message rule type
+- feature: Add the AR Message Sample Effects pack, containing sample Active Effects using the new Message rule type. It replaces the previous Sample Items pack.
+- deprecation: The existing Message flags starting with `flags.adv-reminder.message.` and `flags.adv-reminder.grants.message.` are deprecated and will be removed in version 7.0.0 of this module
+
+Auto-Fail updates:
+- feature: change Auto-Fail to roll a 1 instead of creating a custom message
+- feature: change Auto-Fail to new `system` keys
+- bug fix: Auto-Fail key with a Midi condition fails the saving throw
+- bug fix: Auto-Fail con saves does not trigger on Concentration
+
+Cleanup old code:
+- feature: address TODOs and remove some code for older versions
+- feature: remove support for deprecated Midi keys (e.g. `advantage.ability.check`, `advantage.ability.save`)
+- feature: address deprecation, `getTravelPaceMode` moved from `MovementField` to `TravelField`
+
 # 5.2.1
 
 - feature: support RSReforged instead of RSR

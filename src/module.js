@@ -1,9 +1,8 @@
 import CoreRollerHooks from "./rollers/core.js";
 import MidiRollerHooks from "./rollers/midi.js";
 import ReadySetRollHooks from "./rollers/rsr.js";
-import SamplePackBuilder from "./sample-pack.js";
 import { applySettings, ButtonStyle, initSettings } from "./settings.js";
-import {debug, debugEnabled, getMidiValue, log} from "./util.js";
+import {debug, getMidiValue, log} from "./util.js";
 import DaeIntegration from "./dae-integration.js";
 
 const TextEditor = foundry.applications.ux.TextEditor.implementation;
@@ -25,6 +24,17 @@ Hooks.once("init", () => {
 
   // initialize DAE integration
   new DaeIntegration().init();
+
+  // add Message Rule as a custom AE change type
+  const keyOptions = CONFIG.ActiveEffect.changeTypes["dnd5e.bonus"].keyOptions;
+  CONFIG.ActiveEffect.changeTypes["advreminder.message"] = {
+    label: "adv-reminder.Message",
+    defaultPriority: 100,
+    handler: dnd5e.documents.ActiveEffect5e._applyChangeRule,
+    group: "DND5E.EFFECT.Change.Group.Rules",
+    keyOptions,
+    skipConditions: true
+  };
 });
 
 // Apply Midi-QOL's custom active effects
@@ -61,9 +71,6 @@ Hooks.once("setup", () => {
 function updateConditionEffects() {
   const ce = CONFIG.DND5E.conditionEffects;
   ce.advReminderAdvantageAttack = new Set(["hiding", "invisible"]);
-  ce.advReminderAdvantageDexSave = new Set(["dodging"]); 
-  ce.advReminderDisadvantageAttack = new Set(["blinded", "frightened", "poisoned", "prone", "restrained"]);
-  ce.advReminderDisadvantagePhysicalRolls = new Set(["heavilyEncumbered"]);
   ce.advReminderFailDexSave = new Set(["paralyzed", "petrified", "stunned", "unconscious"]);
   ce.advReminderFailStrSave = new Set(["paralyzed", "petrified", "stunned", "unconscious"]);
   ce.advReminderGrantAdvantageAttack = new Set(["blinded", "paralyzed", "petrified", "restrained", "stunned", "unconscious"]);
@@ -73,14 +80,47 @@ function updateConditionEffects() {
   ce.advReminderGrantAdjacentAttack = new Set(["prone"]);
   // the system doesn't add Frightened, probably because it requires light of sight, but I did, so add it back
   ce.abilityCheckDisadvantage.add("frightened");
+  // add more conditions to attackDisadvantage than the system does
+  ce.attackDisadvantage.add("blinded").add("frightened").add("prone").add("restrained");
 
-  if (game.settings.get("dnd5e", "rulesVersion") === "legacy")
-    ce.advReminderDisadvantageAttack.add("exhaustion-3");
+  if (game.settings.get("dnd5e", "rulesVersion") === "legacy") ce.attackDisadvantage.add("exhaustion-3");
 }
 
-Hooks.once("ready", () => {
-  // expose SamplePackBuilder
-  if (debugEnabled) window.samplePack = new SamplePackBuilder();
+/**
+ * Log deprecation warning for message keys since they're being replaced by the new Message Rule type.
+ * TODO remove after deprecation period, version 7.0
+ */
+Hooks.on("applyActiveEffect", (actor, change) => {
+  if (!change.key) {}
+  else if (change.key.startsWith("flags.adv-reminder.message.")) {
+    let details;
+    if (change.key.startsWith("flags.adv-reminder.message.attack."))
+      details = `${change.key} can be replaced with key: \`attack\`, type: \`Message\`, and an appropriate condition`;
+    else if (change.key.startsWith("flags.adv-reminder.message.ability.check.") ||
+      change.key.startsWith("flags.adv-reminder.message.skill.") ||
+      change.key.startsWith("flags.adv-reminder.message.tool.") || change.key === "flags.adv-reminder.message.initiative")
+      details = `${change.key} can be replaced with key: \`check\`, type: \`Message\`, and an appropriate condition`;
+    else if (change.key.startsWith("flags.adv-reminder.message.ability.save.") ||
+      change.key === "flags.adv-reminder.message.ability.concentration" ||
+      change.key === "flags.adv-reminder.message.deathSave")
+      details = `${change.key} can be replaced with key: \`save\`, type: \`Message\`, and an appropriate condition`;
+    else if (change.key.startsWith("flags.adv-reminder.message.damage."))
+      details = `${change.key} can be replaced with key: \`damage\`, type: \`Message\`, and an appropriate condition`;
+
+    foundry.utils.logCompatibilityWarning(
+      "Advantage Reminder Message flags are being deprecated in favor of the new Message Rule type",
+      { details, since: "AdvReminder 6.0.0", until: "AdvReminder 7.0.0" }
+    );
+  } else if (change.key.startsWith("flags.adv-reminder.grants.message.")) {
+    foundry.utils.logCompatibilityWarning(
+      "Advantage Reminder Message flags are being deprecated in favor of the new Message Rule type",
+      {
+        details: `There is no replacement for ${change.key} since Active Effect Rules do not apply from the target`,
+        since: "AdvReminder 6.0.0",
+        until: "AdvReminder 7.0.0"
+      }
+    );
+  }
 });
 
 /**

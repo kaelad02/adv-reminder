@@ -5,6 +5,7 @@ export default function commonTestInit() {
     const actor = {
       allApplicableEffects: function* () {},
       flags: {},
+      getRollData: () => {},
       hasConditionEffect: () => false,
       system: {},
       _source: {},
@@ -21,9 +22,18 @@ export default function commonTestInit() {
   globalThis.createActorWithRollModes = (...changes) => {
     return {
       allApplicableEffects: function* () {
-        if (changes?.length) yield { active: true, changes };
+        if (changes?.length) yield {
+          active: true,
+          system: {
+            changes
+          },
+          getReplacementData: () => {},
+          // treat all changes as being in the initial phase
+          shouldApplyChange: (change, options) => "initial" === options?.phase,
+        };
       },
       flags: {},
+      getRollData: () => {},
       system: {},
       _source: {},
     };
@@ -72,8 +82,33 @@ export default function commonTestInit() {
       fields: {
         AdvantageModeField: {}
       }
+    },
+    documents: {
+      AppliedRules: {
+        collect: () => new RulesIterator()
+      }
     }
   };
+
+  class RulesIterator extends Iterator {
+    filterWith() {
+      return this;
+    }
+
+    toAdvantageCounts() {
+      return {
+        override: null,
+        advantages: { count: 0, suppressed: false },
+        disadvantages: { count: 0, suppressed: false }
+      };
+    }
+
+    values() {
+      return this;
+    }
+
+    forEach() {}
+  }
 
   dnd5e.dataModels.fields.AdvantageModeField.getCounts = function (model, keyPath) {
     keyPath = foundry.utils.getType(keyPath) === "Object" ? keyPath.key : keyPath;
@@ -245,4 +280,8 @@ export default function commonTestInit() {
       OVERRIDE: 5
     }
   };
+
+  globalThis.ActiveEffect = {
+    _shimChanges: () => {}
+  }
 }
