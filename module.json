@@ -14,7 +14,7 @@
         "id": "dnd5e",
         "compatibility": {
           "minimum": "6.0.0",
-          "verified": "6.0.6"
+          "verified": "6.1.2"
         }
       }
     ]
